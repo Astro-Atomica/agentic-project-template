@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -106,10 +107,14 @@ class PrivacyPreflightTests(unittest.TestCase):
     def test_common_credentials_and_email_punctuation(self):
         value = "synthetic" + "123456789"
         lines = [key + "=" + value for key in (
-            "SECRET_KEY", "dbPassword", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DB_PASSWORD", "AWS_SECRET_ACCESS_KEY"
+            "SECRET_KEY_BASE", "DB_PASSWORD_PROD", "API_KEY_2", "PASSPHRASE", "DB_PWD", "AccountKey",
+            "PRIVATE_KEY", "DB_PASS", "JWT_SIGNING_KEY", "ENCRYPTION_KEY", "SECRET_KEY", "dbPassword", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DB_PASSWORD", "AWS_SECRET_ACCESS_KEY"
         )]
         lines.extend(json.dumps({key: value}) for key in ("password", "api_key"))
-        lines.extend(prefix + value * 3 for prefix in ("github_pat_", "sk-proj-", "sk-ant-"))
+        lines.extend(prefix + value * 3 for prefix in ("github_pat_", "sk-proj-", "sk-ant-", "sk-svcacct-"))
+        lines.extend("-----BEGIN " + kind + "-----" for kind in ("ENCRYPTED PRIVATE KEY", "PGP PRIVATE KEY BLOCK"))
+        lines.extend(prefix + value * 3 for prefix in ("npm_", "Authorization: Bearer "))
+        lines.append("redis://:" + value + "@host")
         lines.append("password=" + "abc(d8f7example")
         lines.append("Email: reader@" + "unapproved.invalid.")
         (self.repo / "sample.txt").write_text("\n".join(lines), encoding="utf-8")
@@ -120,6 +125,15 @@ class PrivacyPreflightTests(unittest.TestCase):
         for number in range(1, len(lines) + 1):
             with self.subTest(number=number):
                 self.assertIn(f"sample.txt:{number}:", result.stdout)
+
+    def test_skipped_content_warns_without_blocking(self):
+        (self.repo / "binary.dat").write_bytes(b"a\x00b")
+        (self.repo / "large.txt").write_bytes(b"x" * 1048577)
+        run(["git", "add", "binary.dat", "large.txt"], self.repo)
+        result = self.preflight("staged")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("WARNING [content_skipped/nul-byte] binary.dat", result.stdout)
+        self.assertIn("WARNING [content_skipped/oversized] large.txt", result.stdout)
 
     def test_code_references_are_not_literal_credentials(self):
         (self.repo / "app.ts").write_text("\n".join((
@@ -138,9 +152,70 @@ class PrivacyPreflightTests(unittest.TestCase):
             "token " + "= import.meta.env.VITE_X;\n" + "token " + "= req.body.token;",
             encoding="utf-8",
         )
+        (self.repo / "deploy.yaml").write_text("\n".join((
+            "POSTGRES_PASSWORD" + ': "${POSTGRES_PASSWORD}"',
+            "token" + ': "${{ secrets.GITHUB_TOKEN }}"',
+            "TOKEN" + '="$GITHUB_TOKEN"',
+            "logo" + "@2x.png", "git" + "@gitlab.com:org/repo.git",
+        )), encoding="utf-8")
         (self.repo / "app.css").write_text(".sk-loading-indicator-component-x {}", encoding="utf-8")
         result = self.preflight("working")
         self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_auth_expressions_and_literal_controls(self):
+        examples = {
+            "py": ["password", "hash_password(raw)", "secrets.token_urlsafe(32)", 'request.headers.get("Authorization")'],
+            "ts": ["jwt.sign(payload, key)", "process.env.API_KEY!", "z.string().min(12)"],
+            "go": ['os.Getenv("API_TOKEN")'], "rs": ['env::var("API_TOKEN")?'],
+            "rb": ['ENV.fetch("API_TOKEN")'], "vue": ["process.env.API_TOKEN"],
+            "svelte": ["import.meta.env.API_TOKEN"], "tf": ["var.db_password"],
+            "yaml": ["${POSTGRES_PASSWORD}"],
+        }
+        for suffix, values in examples.items():
+            op = {"go": ":=", "rb": "=>", "yaml": ":"}.get(suffix, "=")
+            lines = [f"password {op} {v}" for v in values]
+            lines.append(f'password {op} "syntheticFixture123"')
+            (self.repo / f"auth.{suffix}").write_text("\n".join(lines), encoding="utf-8")
+        result = self.preflight("working")
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertEqual(len(examples), result.stdout.count("BLOCK"), result.stdout)
+        for suffix, values in examples.items():
+            self.assertIn(f"auth.{suffix}:{len(values)+1}:", result.stdout)
+
+    def test_working_scans_link_text_without_reading_target(self):
+        with tempfile.TemporaryDirectory() as outside:
+            target = Path(outside) / "external.txt"
+            target.write_text("DB_PASS=" + "syntheticFixture123")
+            try:
+                (self.repo / "link.txt").symlink_to(target)
+            except OSError as error:
+                self.skipTest(str(error))
+            result = self.preflight("working")
+            self.assertNotIn("credential-assignment", result.stdout)
+            self.assertIn(result.returncode, (0, 1), result.stderr)
+
+    def test_pre_push_uses_outgoing_branches(self):
+        tool = self.repo / "agents/tools/privacy_preflight.py"
+        tool.parent.mkdir()
+        shutil.copyfile(TOOL, tool)
+        self.commit_all()
+        run(["git", "branch", "-M", "main"], self.repo)
+        run(["git", "switch", "-c", "other"], self.repo)
+        (self.repo / "config.txt").write_text("PRIVATE_KEY=" + "syntheticFixture123")
+        self.commit_all()
+        run(["git", "switch", "main"], self.repo)
+        self.assertEqual(0, self.preflight("install-hooks").returncode)
+        with tempfile.TemporaryDirectory() as remote:
+            run(["git", "init", "--bare", remote], self.repo)
+            run(["git", "push", remote, "main"], self.repo)
+            run(["git", "tag", "-a", "release", "-m", "public"], self.repo)
+            run(["git", "push", remote, "release"], self.repo)
+            run(["git", "push", remote, ":refs/tags/release"], self.repo)
+            run(["git", "tag", "-a", "unsafe", "-m", "DB_PASS=" + "syntheticFixture123"], self.repo)
+            for refs in (["unsafe"], ["other"], ["main:clean", "other:main"]):
+                result = run(["git", "push", remote, *refs], self.repo, check=False)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("credential-assignment", result.stdout + result.stderr)
 
     def test_staged_literal_credentials_in_calls(self):
         value = "synthetic" + "123456789"
@@ -413,6 +488,51 @@ class PrivacyPreflightTests(unittest.TestCase):
         self.assertEqual(2, refused.returncode)
         self.assertIn("refusing to replace", refused.stderr)
         self.assertIn("echo existing", (hooks / "pre-commit").read_text(encoding="utf-8"))
+
+    def test_report_and_fragment_cannot_escape_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            outside = Path(folder)
+            policy = self.repo / "agents/privacy-policy.json"
+            data = json.loads(policy.read_text())
+            data["localPolicyFiles"] = [str(outside / "extra.json")]
+            policy.write_text(json.dumps(data))
+            self.assertIn("fragment must stay", self.preflight("working").stderr)
+            data["localPolicyFiles"] = []
+            policy.write_text(json.dumps(data))
+            try:
+                (self.repo / "_code_review").symlink_to(outside, target_is_directory=True)
+            except OSError as error:
+                self.skipTest(str(error))
+            result = self.preflight("working", "--report", "_code_review/report.json")
+            self.assertEqual(2, result.returncode)
+            self.assertFalse((outside / "report.json").exists())
+
+    def test_manual_push_rejects_shallow_history_and_redacts_errors(self):
+        self.commit_all()
+        marker = "private-missing-ref"
+        result = self.preflight("push", "--upstream", marker)
+        self.assertEqual(2, result.returncode)
+        self.assertNotIn(marker, result.stderr)
+        with tempfile.TemporaryDirectory() as folder:
+            run(["git", "clone", "--depth=1", self.repo.as_uri(), folder], self.repo)
+            run(["git", "branch", "--unset-upstream"], folder)
+            result = run([sys.executable, str(TOOL), "push"], folder, check=False)
+            self.assertEqual(2, result.returncode)
+            self.assertIn("full history", result.stderr)
+
+    def test_exact_asset_exception_keeps_content_checks(self):
+        policy = self.repo / "agents/privacy-policy.json"
+        data = json.loads(policy.read_text())
+        data["artifacts"]["allowedPaths"] = ["intro.webm"]
+        policy.write_text(json.dumps(data))
+        asset = self.repo / "intro.webm"
+        asset.write_text("public")
+        self.assertEqual(0, self.preflight("working").returncode)
+        asset.write_text("DB_PWD=" + "syntheticFixture123")
+        (self.repo / "private.webm").write_text("private")
+        result = self.preflight("working")
+        self.assertIn("credential-assignment", result.stdout)
+        self.assertIn("generated_artifact/video", result.stdout)
 
     def test_report_must_stay_in_private_review_or_tool_folder(self):
         result = self.preflight("working", "--report", "public-report.json")

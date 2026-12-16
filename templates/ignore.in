@@ -5,15 +5,13 @@
 # Generated output
 dist/
 /build/
-out/
+/out/
 coverage/
-target/
+/target/
 TestResults/
 
 # Dependency folders
 node_modules/
-packages/*/node_modules/
-workspace/node_modules/
 /vendor/
 .venv/
 venv/
@@ -37,9 +35,9 @@ __pycache__/
 playwright-report/
 blob-report/
 test-results/
-screenshots/
-traces/
-videos/
+/screenshots/
+/traces/
+/videos/
 *.trace.zip
 *.har
 *.webm
@@ -73,6 +71,6 @@ pnpm-debug.log*
 
 # Game/app generated folders
 .godot/
-bin/
+/bin/
 obj/
 DerivedData/

@@ -20,7 +20,8 @@ def create(destination: Path, *, with_random: bool = False, with_council: bool =
     policy["identity"]["allowedEmailPatterns"] = [
         r"^[A-Za-z0-9._%+-]+@users\.noreply\.github\.com$",
         r"^[A-Za-z0-9._%+-]+@example\.(?:com|org|net)$",
-        r"^git@github\.com$",
+        r"^(?:git|noreply|support)@github\.com$",
+        r"^\d+\+dependabot\[bot\]@users\.noreply\.github\.com$",
     ]
     # Match the starter's root-only output directories. Nested names can be source.
     for rule in policy["artifacts"]["patterns"]:

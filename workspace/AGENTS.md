@@ -1,6 +1,8 @@
 # Project instructions
 
-Follow the [shared agreement](../AGENTS.md). Record supported runtimes, setup and run commands, and files or services requiring special handling here. Ask only for missing decisions that affect the task.
+Follow the [shared agreement](../AGENTS.md). Record runtimes, commands and special handling here.
+
+Private crypto register (optional) - name an approved shared tracker here for team use.
 
 ## First acceptance check
 
@@ -9,4 +11,4 @@ Follow the [shared agreement](../AGENTS.md). Record supported runtimes, setup an
 - Expected result — describe observable success.
 - Last result — untested until run. Record the date and evidence.
 
-Until a project check exists, initialize Git and configure identity as described in the [README](../README.md), run `python agents/tools/privacy_preflight.py working` from the root and verify the requested behavior directly. Report any gaps.
+Until then, follow [Git setup](../README.md), run `python agents/tools/privacy_preflight.py working` from the root and verify the requested behavior directly. Report any gaps.

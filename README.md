@@ -45,3 +45,7 @@ We recommend [TStack](https://github.com/t3dotgg/tstack) for additional skills. 
 For random draws, weighted samples, shuffles or dice, add `--with-random` to the starter command. This includes the [random skill](agents/skills/random/SKILL.md), Python helper and Codex discovery adapter. The [skill guide](agents/skills/README.md) explains which behaviors belong in instructions, tools and skills.
 
 Use the [index](agents/README.md) to find design, security, review and coding guidance or browse [project profiles](templates/profiles/README.md). Only the requested skills and their adapters accompany the base project.
+
+## Monthly crypto review
+
+Follow the [monthly assessment](agents/rules/post-quantum-cryptography.md#monthly-legacy-cryptography-assessment) for this template. Generated projects carry a short procedure in their own README.

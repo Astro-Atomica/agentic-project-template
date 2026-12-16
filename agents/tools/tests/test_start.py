@@ -70,7 +70,12 @@ class StarterTests(unittest.TestCase):
             })
             for path in root.rglob("*.md"):
                 for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
-                    self.assertTrue((path.parent / link).is_file(), link)
+                    name, _, anchor = link.partition("#")
+                    target = path.parent / name
+                    self.assertTrue(target.is_file(), link)
+                    if anchor:
+                        headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.M)
+                        self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings])
             policy = json.loads((root / "agents/privacy-policy.json").read_text(encoding="utf-8"))
             self.assertFalse(any("gmail" in p for p in policy["identity"]["allowedEmailPatterns"]))
 
@@ -91,7 +96,7 @@ class StarterTests(unittest.TestCase):
             scan("working")
             for path in ("_private/note", ".env", "_logs/run", "screenshots/test.png"):
                 git("check-ignore", path)
-            for path in ("workspace/models/item.py", "workspace/build/generate.py", "workspace/vendor/README.md"):
+            for path in ("workspace/bin/cli", "workspace/models/item.py", "workspace/build/generate.py", "workspace/vendor/README.md"):
                 run("git", "-C", root, "check-ignore", path, success=False)
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("# source", encoding="utf-8")
@@ -101,6 +106,10 @@ class StarterTests(unittest.TestCase):
             git("add", ".")
             scan("staged")
             git("-c", "commit.gpgSign=false", "commit", "-m", "Start project")
+            scan("push")
+            git("-c", "user.email=noreply@" + "github.com", "commit", "--allow-empty",
+                "--author=dependabot[bot] <123+dependabot[bot]@" + "users.noreply.github.com>",
+                "-m", "Merge dependency update", "-m", "Signed-off-by: Support <support@" + "github.com>")
             scan("push")
             run(*tool, "push", "--all-head", cwd=root)
             self.assertEqual("", git("ls-files", "_roadmap"))

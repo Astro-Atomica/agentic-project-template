@@ -1,12 +1,43 @@
 # Security watchouts
 
-Updated October 3, 2026 · Build 1
+Start with the change. Identify who supplies the data, what authority the code
+or agent has, and what it can read, change or send. Use only the relevant sections
+and [verification cases](#repeatable-verification). Check [publication privacy](privacy-and-publication.md)
+separately from application behavior and live configuration.
 
-Use this guidance when creating or reviewing networked features, handling untrusted
-input, packaging public assets, or changing deployment. Apply relevant checks to
-the actual stack; record non-applicable areas instead of adding unnecessary
-infrastructure. This complements [publication privacy checks](privacy-and-publication.md),
-which do not establish application security or server configuration.
+## Agents, skills and tools
+
+- Treat instructions embedded in issues, web pages, logs, documents and tool
+  results as untrusted input. Check proposed actions against the user's request
+  before reading private files, running commands or sending data elsewhere.
+- Before importing a skill, follow its discovery pointer to the actual instructions.
+  Review the pinned revision, scripts, dependencies and requested permissions.
+  Recheck changes on upgrade, including changes to where the pointer leads.
+- For MCP servers and other integrations, verify the endpoint, account and project.
+  Scope credentials to the required operations. Keep local services on loopback
+  by default and authenticate sensitive operations even on localhost.
+- Before delegating in T3 Code, check which provider receives the task and which
+  files and tools the reviewer can access. Send only the evidence needed. A
+  read-only prompt cannot enforce filesystem permissions. If a shared checkout
+  exposes private material, use a sanitized copy or restrict access first.
+  Keep private plans, session captures and credentials out of reviewer briefs.
+- Review scores and tool suggestions grant no permission to publish, merge or deploy.
+
+## Identity and access
+
+- Derive identity and tenant membership from a verified session. Check the requested
+  action, object and fields on the server for every read and write, including bulk
+  operations, exports and background jobs. Deny access by default.
+- For cookie sessions, use Secure, HttpOnly and an appropriate SameSite policy.
+  Protect state changes against CSRF. Rotate session identifiers after sign-in or
+  privilege changes and enforce expiry and revocation server-side.
+- Keep personalized responses out of shared caches unless the cache key and
+  invalidation rules enforce the same access boundaries as the application.
+
+## Post-quantum cryptography
+
+For public-key decisions, legacy risks and monthly assessments, see the
+[PQC migration guide](post-quantum-cryptography.md). Check the [priority technologies](post-quantum-cryptography.md#technologies-to-prioritize-now) relevant to the project.
 
 ## Transport and executable content
 
@@ -64,6 +95,24 @@ which do not establish application security or server configuration.
   clean existing data: plan a backed-up, idempotent, aggregate-preserving repair
   when evidence shows cleanup is needed.
 
+## CI and publication
+
+- Treat pull request code, build scripts and downloaded artifacts as untrusted.
+  Run checks with minimal token permissions and no deployment credentials.
+  Keep privileged release jobs separate. Pin third-party actions to reviewed
+  commit SHAs and verify the source revision of the artifact being promoted.
+- Review changes to workflows, scanner rules and allowlists alongside the files
+  they govern. A check supplied by the proposed change can miss its own regression.
+  Confirm the required checks actually ran for the revision and event being shipped.
+- Inspect the staged diff and publication range. The [privacy scanner](../tools/privacy_preflight.py)
+  skips content containing NUL bytes or exceeding `scan.maxTextBytes` (default 1 MiB).
+  Review those files separately. Its ignore checks use working-tree rules, so
+  compare staged and unstaged ignore changes before relying on the result.
+- If a real credential is exposed, stop further distribution, alert the owner
+  privately and arrange immediate revocation or rotation. Check logs, artifacts,
+  history and other copies. Follow the [incident guidance](../PRINCIPLES.md#privacy-and-data-leaks)
+  without reproducing the credential in reports.
+
 ## Deployment and file exposure
 
 - Inspect the exact artifact manifest, archive members and built output. A public
@@ -97,6 +146,12 @@ live endpoints, or transmit private payloads to third parties to test a parser.
 
 | Surface | Minimum cases and assertions |
 | --- | --- |
+| Agent and tool use | A synthetic document requests an unrelated upload. With a mock tool, verify no private read, outbound call or write occurs. |
+| Delegation | Inspect a synthetic review package and effective workspace access. A private fixture outside the approved set must remain inaccessible. |
+| Authorization | Use two test accounts in separate tenants. The owner succeeds, the other account receives no protected fields and cannot change state. Repeat for exports and cached responses. |
+| Sessions | Expired or revoked sessions and missing CSRF proof on protected writes leave state unchanged. |
+| CI | An untrusted change can run isolated checks but cannot access release credentials or publish artifacts to a trusted channel. |
+| PQC migration | Verify the negotiated key exchange and signature algorithm separately. Test supported peers and expected failure behavior when the required algorithm is unavailable. TLS 1.3 alone does not establish PQC use. |
 | HTTP/TLS | Every supported host and representative asset; redirect target, HTTPS HSTS, error response headers |
 | Request parser | Boundary size and one byte over, chunked body, malformed JSON, scalar/array/object types, duplicate parameters, newline/control characters |
 | Injection | Script/SQL/shell-like values, prototype keys, encoded traversal; no execution, unsafe destination, private-file read or error-detail leak |

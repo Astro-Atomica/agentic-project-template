@@ -4,7 +4,7 @@ Shared operating context for coding agents and humans working with them.
 
 ## Contents
 
-- [security watchouts](rules/security-watchouts.md) - transport, injection, adversarial APIs, stored data, and deployment exposure checks with a reusable regression matrix
+- [security watchouts](rules/security-watchouts.md) - checks for agents and tools, access control, networked features, CI and publication
 
 - [PRINCIPLES.md](PRINCIPLES.md) - shared coding principles for project work
 - [DESIGN.md](DESIGN.md) - project visual identity for coding agents

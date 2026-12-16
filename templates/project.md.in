@@ -12,6 +12,21 @@ Use Git and Python 3.10+ from the project root. Substitute `python3` or `py -3` 
 2. Review [the policy](agents/privacy-policy.json). Replace the broad author name pattern and example addresses with approved public identities. GitHub noreply addresses work by default. Keep private detection rules in ignored `_private/privacy-policy.local.json`. Review ignore rules for your stack and choose a license before publishing.
 3. Ask your agent to read both instruction files, record and run the first acceptance check in workspace instructions, and report any gaps.
 
+## Monthly crypto review
+
+Use one approved private tracker across clones when available. Name it in workspace instructions without exposing credentials. Otherwise create ignored `_code_review/crypto-risk.md` locally. Check for a dated `complete` entry this month before repeating work. If access fails, report `pending`. Reassess new exposures or deprecations promptly even after a completed review. Schedule unattended reviews separately.
+
+1. Inventory relevant dependencies, protocols, certificates, key exchange, key wrapping and signatures. On repeat reviews check changes and open findings. Separate current weaknesses (obsolete TLS or SHA-1 signatures) from future quantum exposure (RSA or ECC protecting long-lived data or trust).
+2. Record date, revision, status (`complete` or `pending`), scope, evidence, impact, severity and unknowns. For each risk track migration debt, owner, action, target and next review. Try compatible library upgrades first. Track provider gaps without rebuilding external services. Mark incomplete checks pending.
+3. For an empty project, one dated entry with revision (`uncommitted` before the first commit), `complete`, "no crypto decisions yet" and next review suffices. Record scoped no-findings results and the next review date. For a static site with managed TLS, document provider evidence or uncertainty and stop there. Avoid adding unnecessary cryptography. Never record secrets.
+
+For public-key decisions, look for standardized ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Pre-standard drafts do not qualify.
+
+## First security checks
+
+- For accounts, use maintained authentication, password hashing, sessions and CSRF protections. Test owner access and cross-account denial.
+- Before deployment, inspect the actual release for credentials, private files and unintended source exposure. Git ignores cannot filter an upload.
+
 ## Publication checks
 
 Run the checks below individually. Resolve blockers, review warnings and inspect the staged files. Stage only intended paths.
@@ -25,6 +40,8 @@ python agents/tools/privacy_preflight.py staged
 
 After committing, run `python agents/tools/privacy_preflight.py push --all-head` before the first push to an empty remote. For an existing target, fetch first and specify the comparison base with `--upstream origin/main` or the appropriate ref. Check the destination before sharing.
 
-For a confirmed false positive, constrain an allowed placeholder to the exact file and an anchored synthetic value in `secrets.allowedPlaceholderSecrets`. Never exempt a real credential.
+Optional `python agents/tools/privacy_preflight.py install-hooks` installs commit and push checks for branches and tags pointing to commits. Fetch complete history first. Reinstall after hook updates.
 
-The scanner checks publication risks, including identities and likely secrets. Binary files and files over 1 MiB skip content checks. Review them manually. Ignoring a file leaves tracked copies and history intact. Verify application behavior separately.
+For reviewed public assets, list exact repository-relative paths in `artifacts.allowedPaths`. Content checks still apply. For public emails, narrowly update `identity.allowedEmailPatterns`. Replace private paths with portable examples. For a confirmed false positive, constrain an allowed placeholder to the exact file and an anchored synthetic value in `secrets.allowedPlaceholderSecrets`. Never exempt a real credential.
+
+A clean scan cannot rule out secrets. Manually review files flagged for NUL bytes or size (over 1 MiB by default). Ignoring a file leaves tracked copies and history intact. Verify application behavior separately.

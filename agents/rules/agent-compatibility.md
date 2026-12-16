@@ -4,17 +4,18 @@
 
 ## Review Date And Scope
 
-The initial scaffold was developed in May–July 2026. Coding-agent discovery and configuration have changed since those initial choices. The notes below reflect vendor documentation checked on **2026-09-29**, rather than a compatibility guarantee inherited from the original scaffold.
+The Codex and Claude Code notes reflect vendor documentation checked on **2026-09-29**. The T3 Code entry reflects a Windows session on **2026-12-16**.
 
-No version-pinned end-to-end client matrix has been recorded for this repository. Root guidance was available and followed in the Codex desktop review session, but that session did not isolate automatic file discovery. Claude Code guidance below was verified against documentation, not by running that client. Windsurf discovery could not be reverified against accessible current vendor documentation during this pass.
+No version-pinned end-to-end client matrix has been recorded for this repository. Root guidance was available and followed in the Codex desktop review session, but that session did not isolate automatic file discovery. Claude Code guidance below was verified against documentation, not by running that client.
 
 ## Client Setup
 
-| Client | Current evidence and setup |
+| Client or environment | Current evidence and setup |
 | --- | --- |
+| [T3 Code](https://t3.codes) | Open the repository root as a project and select a provider. Verify that the active thread uses `AGENTS.md`, applicable workspace instructions and the intended project skills. In a Windows session with Codex, the project skills appeared in the skill list and cross-provider review ran through `delegate_task`. For [review skills](../skills/README.md#t3-review-skills), check available models and effort settings with `orchestrator_capabilities`. Recheck instruction discovery when switching providers. |
 | Codex | Start at the repository root. Official documentation describes discovering `AGENTS.md` along the path from the project root to the working directory, with override precedence and a configurable size limit. Confirm active instructions during setup; read supporting documents according to the task. Native repository skills use `.agents/skills`, rather than the visible `agents/skills` notes directory. [Instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [skill discovery](https://learn.chatgpt.com/docs/build-skills). |
 | Claude Code | Current documentation describes native `AGENTS.md` discovery starting with v2.1.277, subject to its instruction settings and session configuration. This repository's existing `CLAUDE.md` contains only `@AGENTS.md`; the import still provides the shared root instructions. A project `CLAUDE.md` can take precedence over native discovery, so check the loaded files with `/context` and explicitly read applicable nested guidance. The import is an existing adapter, not a promise of support for older clients. [Claude Code instructions](https://code.claude.com/docs/en/memory#agentsmd). |
-| Windsurf or another client | Do not assume that an older setup recipe still describes the installed client. Open the repository root, explicitly ask it to read `AGENTS.md` and applicable scoped instructions, then verify the instructions it used. Native discovery for Windsurf was not confirmed in this documentation refresh. Consult the installed client's current vendor help before adding any adapter. |
+| Other clients | Open the repository root, explicitly ask the client to read `AGENTS.md` and applicable scoped instructions, then verify the instructions it used. Consult the installed client's current vendor help before adding any adapter. |
 
 ## Verify Adoption
 

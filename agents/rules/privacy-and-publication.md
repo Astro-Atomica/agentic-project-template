@@ -2,6 +2,8 @@
 
 Use the versioned policy at [`agents/privacy-policy.json`](../privacy-policy.json) and the standard-library preflight at [`agents/tools/privacy_preflight.py`](../tools/privacy_preflight.py) before committing or publishing a generated project.
 
+For release signing and certificate migration, see [post-quantum cryptography](post-quantum-cryptography.md). Keep the risk register private.
+
 ## Project Setup
 
 Customize the policy before the first project commit.
@@ -35,7 +37,7 @@ python agents/tools/privacy_preflight.py local-refs
 
 - `working` scans tracked and non-ignored untracked files, current Git identity, and reports ignored artifact roots as warnings.
 - `staged` scans the complete index plus current author and committer identity. This is the commit gate.
-- `push` scans author/committer identities, complete commit subjects and bodies, and files changed by commits ahead of the configured upstream. Without an upstream it audits all reachable HEAD commits. For a new destination use `push --all-head` even if another remote tracks this branch. For an existing destination fetch and select its base with `push --upstream origin/main`. Merge audits cover changes relative to all parents. The optional pre-push hook uses the configured upstream, so run the explicit command when changing destinations.
+- `push` scans author/committer identities, complete commit subjects and bodies, and files changed by commits ahead of the configured upstream. Without an upstream it audits all reachable HEAD commits. For a new destination use `push --all-head` even if another remote tracks this branch. For an existing destination fetch and select its base with `push --upstream origin/main`. Merge audits cover changes relative to all parents. The optional pre-push hook checks outgoing branches and direct commit tags against each destination, including ref names, annotated tag metadata and full history for new refs. Fetch complete history before pushing. Reinstall managed hooks after upgrading.
 - `remote-history` scans history reachable from fetched `refs/remotes/**`. Fetch first; the command cannot inspect remote objects that do not exist locally.
 - `local-refs` scans `refs/codex/**` by default. Use `--ref-prefix` for another auxiliary namespace.
 

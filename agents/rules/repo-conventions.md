@@ -10,7 +10,7 @@ Do not create hidden human-facing namespaces such as `.agents/`, `.rules/`, or `
 
 All coding agents should start at root `AGENTS.md` and follow the shared document stack from there.
 
-Do not maintain parallel instruction files for individual tools. Platform-specific files such as `CLAUDE.md`, `.cursorrules`, or `.windsurfrules` should not duplicate the shared contract. If a tool requires one, keep it as a compatibility shim that points to `AGENTS.md`.
+Do not maintain parallel instruction files for individual tools. Platform-specific files such as `CLAUDE.md` or `.cursorrules` should not duplicate the shared contract. If a tool requires one, keep it as a compatibility shim that points to `AGENTS.md`.
 
 ## Root Hygiene
 

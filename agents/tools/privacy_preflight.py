@@ -22,44 +22,62 @@ HOOK_MARKER = "managed-by-agentic-privacy-preflight"
 
 EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-]|\.[A-Za-z0-9])")
 SECRET_RULES = (
-    ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"), None),
+    ("private-key", re.compile(r"-----BEGIN (?:(?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----"), None),
+    ("bearer", re.compile(r"""(?i)\bauthorization["']?\s*[:=]\s*["']?bearer\s+[\w.~+/-]{16,}"""), None),
+    ("npm-token", re.compile(r"\bnpm_[A-Za-z0-9]{36,}\b"), None),
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), None),
     ("github-fine-grained", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{36,}"), None),
-    ("provider-key", re.compile(r"(?<![.\w])sk-(?:(?:proj|ant)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})"), None),
+    ("provider-key", re.compile(r"(?<![.\w])sk-(?:(?:proj|ant|svcacct)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})"), None),
     ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b"), None),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), None),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), None),
-    ("stripe-secret", re.compile(r"\bsk_(?:live|test)_[0-9A-Za-z]{16,}\b"), None),
+    ("provider-token", re.compile(r"\b(?:hf_|whsec_|sk-or-v1-)[A-Za-z0-9_-]{24,}"), None),
+    ("stripe-secret", re.compile(r"\b[rs]k_(?:live|test)_[0-9A-Za-z]{16,}\b"), None),
     ("slack-token", re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"), None),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"), None),
     (
         "credential-assignment",
         re.compile(
             r"(?i)\b(?:[a-z0-9_-]{1,64}[_-]|(?-i:[a-z]\w*?(?=[A-Z])))?"
-            r"(?:api[_-]?key|token|secret(?:[_-]?key)?|password|passwd|"
-            r"client[_-]?secret|access[_-]?token|secret[_-]?access[_-]?key)\b[\"']?"
+            r"(?:(?:api|signing|encryption|private|account)[_-]?key|token|secret(?:[_-]?key)?|password|pass(?:wd|phrase)?|pwd|"
+            r"client[_-]?secret|access[_-]?token|secret[_-]?access[_-]?key)(?:[_-](?:base|prod|dev|test|staging|\d+))?\b[\"']?"
             r"(?:\s*:\s*[\w.$\[\]<>| ]{1,80}(?=\s*=))?"
-            r"\s*(?P<op>[:=])\s*(?P<quote>[\"'\x60])?"
+            r"\s*(?P<op>:=|=>|[:=])\s*(?P<quote>[\"'\x60])?"
             r"(?P<value>(?(quote)(?!\s+\+\s+)[^\"'\x60\r\n]{8,}|[^\s\"'\x60;,#]{8,}))"
         ),
         "value",
     ),
     (
         "credential-url",
-        re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@]+:[^\s/@]{4,}@", re.IGNORECASE),
+        re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@]*:[^\s/@]{4,}@", re.IGNORECASE),
         None,
     ),
 )
 
 
 def code_reference(match: re.Match, path: str, line: str) -> bool:
-    """Recognize expressions only in source code, never in configuration values."""
-    if match.group("quote") or not path.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".mjs")):
+    """Exempt recognized references, keeping literal arguments and fallbacks visible."""
+    value = match.group("value")
+    if re.fullmatch(r"\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*(?::\?[^}]*)?\}|\{\{\s*secrets\.\w+\s*\}\})", value):
+        return True
+    if match.group("quote"):
         return False
     expression = line[match.start("value"):].rstrip(" ;,")
-    if re.fullmatch(r"[\w$]+(?:\.[\w$]+)+(?:\[[^\]]+\])?", expression):
+    if path.endswith(".tf") and re.fullmatch(r"var\.\w+", expression):
         return True
-    if re.fullmatch(r"[\w$.]+\(\s*\)", expression):
+    if not path.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".go", ".rs", ".rb", ".vue", ".svelte", ".cs", ".java", ".kt", ".php")):
+        return False
+    if line.lstrip().startswith(("#", "//", "/*", "*")):
+        return False
+    if re.fullmatch(r"""crypto\.randomBytes\(\d+\)\.toString\(["'](?:hex|base64|base64url)["']\)""", expression):
+        return True
+    if re.fullmatch(r"[A-Za-z_]\w*\)?", expression):
+        return True
+    if re.fullmatch(r"[\w$.]+\([\w$., ]*\)(?:\.\w+\([\w$., ]*\))*", expression):
+        return True
+    if re.fullmatch(r"""(?:os\.Getenv|env::var|ENV\.fetch|request\.headers\.get)\(["'][\w-]+["']\)\??""", expression):
+        return True
+    if re.fullmatch(r"[\w$]+(?:\.[\w$]+)+(?:\[[^\]]+\])?!?", expression):
         return True
     # Only a single environment name is safe here. A fallback can be a literal.
     if re.fullmatch(r"""os\.(?:getenv|environ\.get)\(\s*(["'])[A-Za-z_]\w*\1\s*\)""", expression):
@@ -115,8 +133,7 @@ def git(repo: Path, *args: str, check: bool = True, text: bool = True):
         encoding="utf-8" if text else None,
     )
     if check and result.returncode != 0:
-        stderr = result.stderr.strip() if text else result.stderr.decode("utf-8", "replace").strip()
-        raise PreflightError(f"git {' '.join(args)} failed: {stderr}")
+        raise PreflightError(f"git {args[0]} failed (exit {result.returncode})")
     return result
 
 
@@ -140,12 +157,16 @@ def load_json(path: Path):
 
 def load_policy(repo: Path, policy_arg: str):
     policy_path = (repo / policy_arg).resolve() if not Path(policy_arg).is_absolute() else Path(policy_arg)
+    if policy_arg == DEFAULT_POLICY and not policy_path.is_relative_to(repo):
+        raise PreflightError("default policy must stay inside the checkout")
     policy = load_json(policy_path)
     if policy.get("version") != 1:
         raise PreflightError("privacy policy version must be 1")
 
     for local_name in policy.get("localPolicyFiles", []):
         local_path = (repo / local_name).resolve()
+        if not local_path.is_relative_to(repo):
+            raise PreflightError("local policy fragment must stay inside the checkout")
         if local_path.is_file():
             policy = deep_merge(policy, load_json(local_path))
 
@@ -228,6 +249,7 @@ class Auditor:
             *DEFAULT_CREDENTIAL_FILES,
             *secret_config.get("credentialFilePatterns", []),
         ]
+        self.allowed_artifacts = set(policy.get("artifacts", {}).get("allowedPaths", []))
         self.artifact_patterns = [
             (item.get("id", "generated-artifact"), item["pattern"])
             for item in policy.get("artifacts", {}).get("patterns", [])
@@ -302,7 +324,12 @@ class Auditor:
                     if not self.placeholder_allowed(path, value):
                         self.add(Finding("block", "secret", rule, "likely credential or secret material", **context))
             for match in EMAIL_RE.finditer(line):
-                if not self.email_allowed(match.group(0)):
+                address = match.group(0)
+                if re.search(r"@\d+x\.(?:png|webp|jpe?g|gif|svg)$", address, re.I):
+                    continue
+                if address.startswith("git@") and line[match.end():].startswith(":"):
+                    continue
+                if not self.email_allowed(address):
                     self.add(Finding("block", "personal_email", "email-not-allowlisted", "email address is not allowlisted for publication", **context))
             if not is_rule_definition:
                 lowered = line.casefold()
@@ -333,12 +360,19 @@ class Auditor:
         if credential_match and not credential_allowed:
             self.add(Finding(severity, "credential_file", credential_match, "credential-bearing filename is unsafe to publish", **context))
 
+        public_asset = normalized in self.allowed_artifacts and not any(
+            part.startswith("_") for part in normalized.split("/")[:-1]
+        )
         for rule, pattern in self.artifact_patterns:
-            if glob_matches(normalized, pattern):
+            if not public_asset and glob_matches(normalized, pattern):
                 self.add(Finding(severity, "generated_artifact", rule, "generated, captured, private, or dependency artifact", **context))
 
         self.scan_text(normalized, normalized, source, commit, ref)
-        if data is None or len(data) > self.max_text_bytes or b"\x00" in data:
+        if data is None:
+            return
+        if len(data) > self.max_text_bytes or b"\x00" in data:
+            reason = "oversized" if len(data) > self.max_text_bytes else "nul-byte"
+            self.add(Finding("warning", "content_skipped", reason, "review content manually", **context))
             return
         self.scan_text(data.decode("utf-8", "replace"), normalized, source, commit, ref)
 
@@ -348,7 +382,12 @@ class Auditor:
         untracked = nul_items(git(self.repo, "ls-files", "--others", "--exclude-standard", "-z", text=False).stdout)
         for path in sorted(set(tracked + untracked)):
             file_path = self.repo / Path(path)
-            data = file_path.read_bytes() if file_path.is_file() else None
+            if not file_path.parent.resolve().is_relative_to(self.repo):
+                raise PreflightError("working path leaves checkout through a linked directory")
+            if file_path.is_symlink():
+                data = os.fsencode(os.readlink(file_path))
+            else:
+                data = file_path.read_bytes() if file_path.is_file() else None
             self.scan_path(path, data, "working", path in tracked)
 
         ignored = nul_items(
@@ -425,18 +464,52 @@ def list_refs(repo: Path, prefix: str) -> list[str]:
     return [line for line in output.splitlines() if line]
 
 
+def outgoing_commits(auditor: Auditor, updates: Iterable[str]) -> list[tuple[str, str]]:
+    """Use the exact local and destination object IDs provided by Git pre-push."""
+    repo = auditor.repo
+    ranges = []
+    for update in updates:
+        fields = update.split()
+        if len(fields) != 4 or not all(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in fields[1::2]):
+            raise PreflightError("invalid pre-push input")
+        _, new, destination, old = fields
+        if not new.strip("0"):
+            continue  # Deletion publishes no content.
+        auditor.scan_text(destination, "<outgoing-ref>", "push")
+        if destination.startswith("refs/tags/"):
+            if git(repo, "cat-file", "-t", new).stdout.strip() == "tag":
+                tag = git(repo, "cat-file", "tag", new).stdout
+                auditor.scan_text(tag, "<outgoing-tag>", "push")
+                header, _, _ = tag.partition("\n\n")
+                if header.splitlines()[1:2] != ["type commit"]:
+                    raise PreflightError("only tags pointing directly to commits are supported")
+                for line in header.splitlines():
+                    tagger = re.fullmatch(r"tagger (.*) <([^<>]+)> .*", line)
+                    if tagger:
+                        auditor.scan_identity(*tagger.groups(), "tagger", source="push", path="<outgoing-tag>")
+            new = git(repo, "rev-parse", "--verify", new + "^{commit}").stdout.strip()
+        elif not destination.startswith("refs/heads/"):
+            raise PreflightError("only branches and commit tags are supported by the privacy hook")
+        if old.strip("0") and git(repo, "cat-file", "-e", old, check=False).returncode:
+            raise PreflightError("fetch the destination history before pushing")
+        ranges.append(f"{old}..{new}" if old.strip("0") else new)
+    if ranges and git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        raise PreflightError("fetch full history before pushing")
+    return commits_for_refs(repo, ranges)
+
+
 def push_commits(repo: Path, upstream_arg: str, all_head: bool) -> list[tuple[str, str]]:
     head = git(repo, "rev-parse", "--verify", "HEAD", check=False)
     if head.returncode != 0:
         raise PreflightError("push audit requires at least one commit")
+    if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        raise PreflightError("fetch full history before a push audit")
     if all_head:
-        if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
-            raise PreflightError("fetch full history before an --all-head audit")
         return commits_for_refs(repo, ["HEAD"])
     if upstream_arg:
         upstream = git(repo, "rev-parse", "--verify", upstream_arg, check=False)
         if upstream.returncode != 0:
-            raise PreflightError(f"upstream ref does not exist: {upstream_arg}")
+            raise PreflightError("upstream ref does not exist, fetch first")
         output = git(repo, "rev-list", "--reverse", f"{upstream_arg}..HEAD").stdout
         label = upstream_arg
     else:
@@ -493,8 +566,8 @@ def write_report(repo: Path, report_arg: str, auditor: Auditor):
     target = (repo / report_arg).resolve() if not Path(report_arg).is_absolute() else Path(report_arg).resolve()
     allowed = False
     for root_name in PRIVATE_REPORT_ROOTS:
-        root = (repo / root_name).resolve()
-        if target == root or root in target.parents:
+        root = repo / root_name
+        if root.resolve() == root and root in target.parents:
             allowed = True
             break
     if not allowed:
@@ -514,7 +587,7 @@ def install_hooks(repo: Path):
     if not hooks_path.is_absolute():
         hooks_path = repo / hooks_path
     hooks_path.mkdir(parents=True, exist_ok=True)
-    commands = {"pre-commit": "staged", "pre-push": "push"}
+    commands = {"pre-commit": "staged", "pre-push": "pre-push"}
     for hook_name, mode in commands.items():
         hook_path = hooks_path / hook_name
         if hook_path.exists() and HOOK_MARKER not in hook_path.read_text(encoding="utf-8", errors="replace"):
@@ -522,7 +595,7 @@ def install_hooks(repo: Path):
         content = f"""#!/bin/sh
 # {HOOK_MARKER}
 ROOT=$(git rev-parse --show-toplevel) || exit 2
-if command -v python3 >/dev/null 2>&1; then
+if python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
   exec python3 "$ROOT/agents/tools/privacy_preflight.py" {mode}
 fi
 exec python "$ROOT/agents/tools/privacy_preflight.py" {mode}
@@ -536,7 +609,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "mode",
-        choices=("working", "staged", "push", "remote-history", "local-refs", "install-hooks"),
+        choices=("working", "staged", "push", "pre-push", "remote-history", "local-refs", "install-hooks"),
         help="audit target or explicit hook setup action",
     )
     parser.add_argument("--policy", default=os.environ.get("PRIVACY_PREFLIGHT_POLICY", DEFAULT_POLICY))
@@ -567,6 +640,8 @@ def main(argv=None):
             auditor.scan_working()
         elif args.mode == "staged":
             auditor.scan_staged()
+        elif args.mode == "pre-push":
+            auditor.scan_commits(outgoing_commits(auditor, sys.stdin), "push")
         elif args.mode == "push":
             auditor.scan_commits(push_commits(repo, args.upstream, args.all_head), "push")
         elif args.mode == "remote-history":
