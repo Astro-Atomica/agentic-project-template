@@ -12,7 +12,7 @@ For the minimal project follow the [starter instructions](../../README.md#start-
 
 Preserve user work, unknown untracked files, `_private/` content, and review/process records. Clean up only known disposable output owned by the task. Add project-specific guidance when there is a concrete need, rather than filling every optional folder.
 
-For websites/apps, use the [web readiness checklist](web-readiness.md) at the
+For websites/apps, use the [web readiness checklist](../skills/web-readiness/SKILL.md) at the
 prototype and release checkpoints. Reuse recorded product decisions.
 
 ## Local Resource Boundaries

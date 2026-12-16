@@ -1,3 +1,8 @@
+---
+name: web-readiness
+description: Use for website and web app readiness checks after prototyping, before release, or when reviewing a focused web change. Check only affected areas for scoped edits.
+---
+
 # Web Readiness Checklist
 
 Use for websites and web apps, regardless of framework or selected profile.
@@ -18,24 +23,24 @@ Numbers preserve the original review list; grouped rows share one requirement.
 
 | Item | Area | Read when implementing or reviewing |
 | --- | --- | --- |
-| 1 | Themed error/recovery pages with explicit HTTP codes | [Error states](../design/error-states.md) |
-| 1a | Required test sitemap immediately after the initial prototype | [Test sitemap](../design/test-sitemap.md) |
-| 2 | Primary value above the fold | [Design rule](../DESIGN.md#put-the-pages-primary-value-above-the-fold) |
-| 3-4 | Unique page titles/descriptions, social and semantic metadata | [Metadata](../design/page-metadata.md#titles-descriptions-and-semantic-markup) |
-| 5 | Unique representative images for public shareable pages | [Share images](../design/page-metadata.md#unique-page-images) |
-| 5a | Web app bookmark/home-screen/install icons for supported surfaces | [App icons](../design/site-icons.md#web-app-bookmark-and-home-screen-icons) |
-| 6 | Recognizable favicon set; develop from the logo with the user if missing | [Favicon design](../design/site-icons.md#favicon-design) |
-| 7 | Maintained robots.txt | [Crawler policy](../design/page-metadata.md#keep-robotstxt-current) |
-| 8 | Generated or maintained public sitemap | [Public sitemap](../design/page-metadata.md#generate-and-maintain-the-public-sitemap) |
+| 1 | Themed error/recovery pages with explicit HTTP codes | [Error states](../../design/error-states.md) |
+| 1a | Required test sitemap immediately after the initial prototype | [Test sitemap](../../design/test-sitemap.md) |
+| 2 | Primary value above the fold | [Design rule](../../DESIGN.md#put-the-pages-primary-value-above-the-fold) |
+| 3-4 | Unique page titles/descriptions, social and semantic metadata | [Metadata](../../design/page-metadata.md#titles-descriptions-and-semantic-markup) |
+| 5 | Unique representative images for public shareable pages | [Share images](../../design/page-metadata.md#unique-page-images) |
+| 5a | Web app bookmark/home-screen/install icons for supported surfaces | [App icons](../../design/site-icons.md#web-app-bookmark-and-home-screen-icons) |
+| 6 | Recognizable favicon set; develop from the logo with the user if missing | [Favicon design](../../design/site-icons.md#favicon-design) |
+| 7 | Maintained robots.txt | [Crawler policy](../../design/page-metadata.md#keep-robotstxt-current) |
+| 8 | Generated or maintained public sitemap | [Public sitemap](../../design/page-metadata.md#generate-and-maintain-the-public-sitemap) |
 | 9 | Ask whether image alt text is added now, queued, or skipped | [Choice below](#image-alt-text-choice) |
-| 10 | Popular mobile sizes first, then RNG-selected sizes and usefulness ratings | [Responsive review](../design/responsive-design.md) |
-| 11 | Sticky sales CTA where useful; task-appropriate actions for other apps | [Scrolling actions](../DESIGN.md#keep-important-actions-accessible-while-scrolling) |
-| 12 | Fast useful content, progressive loading, stable layout; measured optimization | [Loading rule](../DESIGN.md#load-quickly-show-progress-keep-layouts-stable) |
-| 13 | Input validation and friendly error messages/states | [Forms](../design/error-states.md#validate-forms-and-explain-errors-clearly) |
-| 14 | Themed confirmation pages for form submissions and purchases | [Thank-you pages](../design/error-states.md#thank-you-pages-for-submissions-and-purchases) |
-| 15-16 | Accurate privacy/cookie notices and applicable consent controls | [Policy pages](../design/policy-pages.md) |
-| 17 | Analytics reminder, quick plan, user priorities, installation and verification | [Analytics](analytics.md) |
-| 18 | Valid public contacts; fictional details only when explicitly requested | [Contact details](../design/policy-pages.md#publish-valid-contact-details) |
+| 10 | Popular mobile sizes first, then RNG-selected sizes and usefulness ratings | [Responsive review](../../design/responsive-design.md) |
+| 11 | Sticky sales CTA where useful; task-appropriate actions for other apps | [Scrolling actions](../../DESIGN.md#keep-important-actions-accessible-while-scrolling) |
+| 12 | Fast useful content, progressive loading, stable layout; measured optimization | [Loading rule](../../DESIGN.md#load-quickly-show-progress-keep-layouts-stable) |
+| 13 | Input validation and friendly error messages/states | [Forms](../../design/error-states.md#validate-forms-and-explain-errors-clearly) |
+| 14 | Themed confirmation pages for form submissions and purchases | [Thank-you pages](../../design/error-states.md#thank-you-pages-for-submissions-and-purchases) |
+| 15-16 | Accurate privacy/cookie notices and applicable consent controls | [Policy pages](../../design/policy-pages.md) |
+| 17 | Analytics reminder, quick plan, user priorities, installation and verification | [Analytics](../../workflows/analytics.md) |
+| 18 | Valid public contacts; fictional details only when explicitly requested | [Contact details](../../design/policy-pages.md#publish-valid-contact-details) |
 
 ## Image Alt-Text Choice
 

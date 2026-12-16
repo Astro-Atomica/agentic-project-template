@@ -2,7 +2,7 @@
 
 [DESIGN.md](../DESIGN.md) owns the project's visual language. Use the
 [design workflow](../workflows/design-development.md) when establishing or revising
-it. For web projects, start with the [web readiness checklist](../workflows/web-readiness.md);
+it. For web projects, start with the [web readiness checklist](../skills/web-readiness/SKILL.md);
 it routes to requirements by task. This index is a document map, not another checklist.
 
 - [Placeholder patterns](placeholders.md) - preview text and loading cards.

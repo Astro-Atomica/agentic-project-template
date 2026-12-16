@@ -13,7 +13,8 @@ Keep a rule in Markdown if the agent must follow it even when skill discovery fa
 | Project setup | Starter CLI and startup checklist | A fixed file list and explicit options are easy to test. Introduce a skill if adaptation across existing projects becomes a recurring task. |
 | Private roadmap | Root directive and local files | Location, visibility and when to consult plans are standing rules. A skill could later reconcile milestones across multiple sources. |
 | Verification | Root directive and workspace acceptance check | The project owns the commands and expected results. A reusable browser or hardware test procedure may merit its own skill. |
-| Reviews, web readiness and releases | Task-scoped Markdown workflows | Keep review criteria readable. Promote a workflow when it repeatedly gathers evidence or produces a defined artifact across projects. |
+| Web readiness | [Web readiness skill](web-readiness/SKILL.md) | Check the affected web features or run the full prototype and release checklist. |
+| Reviews and releases | Task-scoped Markdown workflows | Keep review criteria readable. Promote a workflow when it repeatedly gathers evidence or produces a defined artifact across projects. |
 | Design principles, support targets and model preferences | Reference Markdown or scoped instructions | These are decisions agents consult while doing other work. |
 
 ## T3 review skills

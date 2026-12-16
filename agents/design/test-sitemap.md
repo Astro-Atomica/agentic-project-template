@@ -41,7 +41,7 @@ Exclude test previews from that public inventory.
 
 Compare the page with the route/type inventory, follow every inspection link,
 and verify direct navigation/refresh and the intended state. Then apply the
-[web readiness checks](../workflows/web-readiness.md) for affected behavior:
+[web readiness checks](../skills/web-readiness/SKILL.md) for affected behavior:
 responsive task usefulness, loading, forms/recovery, consent, metadata/icons, and
 contact destinations. Static fixtures do not establish real request handling,
 loading performance, event delivery, or production behavior. Use focused tests

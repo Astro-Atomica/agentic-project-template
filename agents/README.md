@@ -14,7 +14,7 @@ Shared operating context for coding agents and humans working with them.
 - [model selection](workflows/model-routing.md) - optional preferences and task comparisons
 - [privacy-policy.json](privacy-policy.json) - project publication allowlists and sensitive-pattern policy
 - [workflows](workflows) - repeatable task procedures
-- [web readiness](workflows/web-readiness.md) - task-scoped routing for website/app quality, prototype review, and release checks
+- [web readiness](skills/web-readiness/SKILL.md) - task-scoped routing for website/app quality, prototype review, and release checks
 - [skills](skills) - reusable capability notes and native skill setup guidance
 - [tools](tools) - reusable repo-local tools, scripts, and command wrappers for agents
 

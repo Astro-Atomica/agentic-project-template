@@ -147,7 +147,7 @@ useful-content goal. Prioritize measured bottlenecks over speculative tuning.
 
 ## Web Readiness
 
-Use the [web readiness checklist](workflows/web-readiness.md) for page metadata,
+Use the [web readiness checklist](skills/web-readiness/SKILL.md) for page metadata,
 icons, alt-text timing, error/recovery states, forms, confirmations, policy pages,
 contact details, analytics, and the required post-prototype test sitemap.
 Supporting documents define those requirements; keep project-specific visual

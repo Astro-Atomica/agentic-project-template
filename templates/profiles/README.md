@@ -4,7 +4,7 @@ Select only the rows that matter. Record supported versions and actual commands 
 
 | Project | Possible additions under `workspace/` | Check before sharing |
 | --- | --- | --- |
-| Static TypeScript | `src/`, `public/`, `package.json`, `tsconfig.json` | Follow [web readiness](../../agents/workflows/web-readiness.md) and [security checks](../../agents/rules/security-watchouts.md). Validate runtime input and inspect public assets, source maps and embedded configuration. |
+| Static TypeScript | `src/`, `public/`, `package.json`, `tsconfig.json` | Follow [web readiness](../../agents/skills/web-readiness/SKILL.md) and [security checks](../../agents/rules/security-watchouts.md). Validate runtime input and inspect public assets, source maps and embedded configuration. |
 | Node.js | `src/`, `tests/`, `package.json` | Test the CLI or API and exclude dependencies, coverage and builds. |
 | Electron or Tauri | `src/`, `electron/` or `src-tauri/` | Check native bridges and packaged startup. Keep installers local. |
 | Godot | `project.godot`, `scenes/`, `scripts/`, `assets/` | Choose import metadata for the engine version. Exclude generated caches and exports. |
