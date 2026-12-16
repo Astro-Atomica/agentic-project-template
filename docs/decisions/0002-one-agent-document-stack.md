@@ -17,7 +17,7 @@ The shared document map is:
 1. root `AGENTS.md`
 2. `agents/README.md`
 3. `agents/PRINCIPLES.md`
-4. relevant files under `agents/rules/`, `agents/workflows/`, `agents/skills/`, `agents/personas/`, and `agents/tools/`
+4. relevant files under `agents/rules/`, `agents/workflows/`, `agents/skills/`, and `agents/tools/`
 5. scoped `AGENTS.md` files in subdirectories when needed, such as `workspace/AGENTS.md`
 
 This map is not a mandatory reading sequence. Root `AGENTS.md` carries the working contract and routes to supporting documents when their topic applies. First-time project customization has its own workflow.

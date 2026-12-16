@@ -1,18 +1,25 @@
-# Code Guidance
+# Code guidance
 
-Read the guidance relevant to the current change. These files are customization points and focused references, not a required reading list. Follow [shared principles](../PRINCIPLES.md) and applicable project instructions.
+Record applicable answers once in [workspace instructions](../../workspace/AGENTS.md). Create a dedicated reference only when the project has enough detail to warrant one. A target is supported only when the project selects it and records how to verify it.
 
-## Layout
+| Area | Decisions to record |
+| --- | --- |
+| Language or framework | Version floor, package manager, formatting, typing, error handling, build, lint and test commands |
+| Browser and extensions | Browser versions, permissions, storage, signing, store review and representative device checks |
+| Desktop, mobile and games | OS and SDK versions, device constraints, distribution channels, certification and hardware checks. Keep restricted material private. |
+| Local environment | Setup, synthetic fixtures, service ownership, observation and cleanup |
+| CI | Runner matrix, least privilege, caches, required checks, diagnostics and artifact retention |
+| Production | Release authority, configuration sources, migrations, rollback and health checks |
 
-- [lang/](lang): language, framework, runtime, and markup rules. Includes small stubs such as [Python](lang/python.md), [TypeScript](lang/typescript.md), and [Godot](lang/godot.md), alongside substantive [CSS guidance](lang/css.md).
-- [platform/](platform): operating system, browser, device, store, and automation constraints. Includes customization stubs and existing platform guidance.
-- [env/](env): environment-specific agent behavior for [local development](env/local.md), [CI](env/ci.md), and [production](env/production.md).
-- [patterns/](patterns): focused architecture references. Use them when the actual problem warrants it.
+Consult [shared principles](../PRINCIPLES.md), [CSS](lang/css.md), [architecture patterns](patterns) when applicable. Date vendor constraints and cite public sources.
 
-## Customize For The Project
+## Portable paths
 
-Replace a relevant stub's prompts with short, concrete instructions: supported targets, conventions, commands, constraints, and verification expectations. Unfilled prompts are topics to customize, not requirements or evidence that a target is supported. Keep useful stubs as future customization points; add or remove them to suit the project.
+Use stable short names, avoid case-only differences and quote paths in scripts. Test packaging on the target filesystem.
 
-Link applicable files from scoped `AGENTS.md` instructions or a project profile. Language files govern code conventions, platform files govern target constraints, and environment files govern where work runs; put shared rules in their authoritative home and resolve conflicting guidance explicitly.
-
-Keep examples small and reference shared principles rather than repeating them. Keep secrets, private paths, account data, and restricted partner material local. Date vendor-dependent constraints and link public documentation when recording them.
+| Target | Constraints |
+| --- | --- |
+| Windows | Avoid reserved characters, trailing dots or spaces, device names such as CON, NUL, AUX, PRN, COM1–9 and LPT1–9 even with extensions, and alternate stream syntax. Check path length in the actual toolchain. |
+| Linux | Respect case. Avoid NUL, separators, leading dashes, newlines and shell metacharacters in generated names. |
+| Apple and iOS | Avoid colons and ambiguous Unicode normalization. Match bundle resource case exactly and use container APIs for user files. |
+| Android | Use stable lowercase ASCII resource names. Check Gradle, packaging and device paths and use platform storage APIs. |

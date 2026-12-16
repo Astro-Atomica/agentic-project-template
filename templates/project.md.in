@@ -1,0 +1,30 @@
+# Project
+
+Describe the project goal here. Keep source under `workspace/` and record setup, commands and the first acceptance check in [workspace instructions](workspace/AGENTS.md). Point coding clients to [AGENTS.md](AGENTS.md).
+
+Keep unpublished plans and priorities in the ignored `_roadmap/` folder. Recreate it locally after cloning. Git ignores do not protect against backups or file sharing.
+
+## Before the first commit
+
+Use Git and Python 3.10+ from the project root. Substitute `python3` or `py -3` if needed. Initialize Git with `git init -b main` if needed.
+
+1. Check `git config user.name` and `git config user.email` privately. Set approved repository-local values with `git config --local` as needed.
+2. Review [the policy](agents/privacy-policy.json). Replace the broad author name pattern and example addresses with approved public identities. GitHub noreply addresses work by default. Keep private detection rules in ignored `_private/privacy-policy.local.json`. Review ignore rules for your stack and choose a license before publishing.
+3. Ask your agent to read both instruction files, record and run the first acceptance check in workspace instructions, and report any gaps.
+
+## Publication checks
+
+Run the checks below individually. Resolve blockers, review warnings and inspect the staged files. Stage only intended paths.
+
+```sh
+python agents/tools/privacy_preflight.py working
+git add .gitignore AGENTS.md README.md workspace/AGENTS.md agents/privacy-policy.json agents/tools/privacy_preflight.py
+git diff --cached
+python agents/tools/privacy_preflight.py staged
+```
+
+After committing, run `python agents/tools/privacy_preflight.py push --all-head` before the first push to an empty remote. For an existing target, fetch first and specify the comparison base with `--upstream origin/main` or the appropriate ref. Check the destination before sharing.
+
+For a confirmed false positive, constrain an allowed placeholder to the exact file and an anchored synthetic value in `secrets.allowedPlaceholderSecrets`. Never exempt a real credential.
+
+The scanner checks publication risks, including identities and likely secrets. Binary files and files over 1 MiB skip content checks. Review them manually. Ignoring a file leaves tracked copies and history intact. Verify application behavior separately.

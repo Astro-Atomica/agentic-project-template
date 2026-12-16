@@ -77,27 +77,10 @@ Reasoning: code and config change for different reasons. Keeping them distinct m
 
 ## Random Choices Must Use A Program
 
-For any random choice, first define an indexed array of eligible options, then
-execute an RNG program to select the index and retrieve that option. This applies
-to test sampling, randomized ordering, fixtures, and other randomized decisions.
-Do not use LLM output to generate random numbers, indices, seeds, or selections,
-and do not describe an arbitrary model-picked value as random.
-This governs agent-made random selections; it does not require replacing an
-application's existing RNG algorithms or implementing custom cryptography.
-
-- Establish the candidate array and eligibility rules before drawing. Arrays may
-  be built deterministically in code from explicit ranges or other source data.
-- Use a runtime RNG to select valid array indices. Define whether repeated draws
-  are allowed; use sampling without replacement when unique choices are needed.
-  Default to equal selection probability unless weighting is intentional and
-  documented. Do not redraw merely because the result is inconvenient.
-- For reproducible tests, use a user-specified seed or one obtained from a program's
-  RNG, then record the seed, RNG implementation, candidate array/order or its
-  reproducible definition, and selected indices/options in ignored test evidence.
-- Keep deliberate boundary cases separate from random samples. If RNG execution
-  is unavailable, report that limitation rather than inventing random output.
-- Use a cryptographically secure RNG when randomness protects security; do not
-  log secret draws or sensitive RNG state as ordinary test evidence.
+The [working agreement](../AGENTS.md) covers agent-made decisions. Follow the
+[random skill](skills/random/SKILL.md) for draws, sampling and replay. This rule
+does not change application RNG algorithms. Use a cryptographically secure
+generator for security-sensitive work and keep secret results out of logs.
 
 ## Security Concerns
 

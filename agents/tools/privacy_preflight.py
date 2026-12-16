@@ -20,10 +20,12 @@ DEFAULT_POLICY = "agents/privacy-policy.json"
 PRIVATE_REPORT_ROOTS = ("_code_review", "_tool_results")
 HOOK_MARKER = "managed-by-agentic-privacy-preflight"
 
-EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9.-])")
+EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-]|\.[A-Za-z0-9])")
 SECRET_RULES = (
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"), None),
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), None),
+    ("github-fine-grained", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{36,}"), None),
+    ("provider-key", re.compile(r"(?<![.\w])sk-(?:(?:proj|ant)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})"), None),
     ("gitlab-token", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b"), None),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), None),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), None),
@@ -33,8 +35,12 @@ SECRET_RULES = (
     (
         "credential-assignment",
         re.compile(
-            r"(?i)\b(?:api[_-]?key|token|secret|password|passwd|client[_-]?secret|access[_-]?token)\b"
-            r"\s*[:=]\s*[\"']?(?P<value>[^\s\"'`;,#]{8,})"
+            r"(?i)\b(?:[a-z0-9_-]{1,64}[_-]|(?-i:[a-z]\w*?(?=[A-Z])))?"
+            r"(?:api[_-]?key|token|secret(?:[_-]?key)?|password|passwd|"
+            r"client[_-]?secret|access[_-]?token|secret[_-]?access[_-]?key)\b[\"']?"
+            r"(?:\s*:\s*[\w.$\[\]<>| ]{1,80}(?=\s*=))?"
+            r"\s*(?P<op>[:=])\s*(?P<quote>[\"'\x60])?"
+            r"(?P<value>(?(quote)(?!\s+\+\s+)[^\"'\x60\r\n]{8,}|[^\s\"'\x60;,#]{8,}))"
         ),
         "value",
     ),
@@ -44,6 +50,22 @@ SECRET_RULES = (
         None,
     ),
 )
+
+
+def code_reference(match: re.Match, path: str, line: str) -> bool:
+    """Recognize expressions only in source code, never in configuration values."""
+    if match.group("quote") or not path.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".mjs")):
+        return False
+    expression = line[match.start("value"):].rstrip(" ;,")
+    if re.fullmatch(r"[\w$]+(?:\.[\w$]+)+(?:\[[^\]]+\])?", expression):
+        return True
+    if re.fullmatch(r"[\w$.]+\(\s*\)", expression):
+        return True
+    # Only a single environment name is safe here. A fallback can be a literal.
+    if re.fullmatch(r"""os\.(?:getenv|environ\.get)\(\s*(["'])[A-Za-z_]\w*\1\s*\)""", expression):
+        return True
+    return match.group("op") == ":" and bool(re.fullmatch(r"\w+(?:\[\w+\])?", match.group("value")))
+
 
 DEFAULT_CREDENTIAL_FILES = (
     "**/.env",
@@ -275,6 +297,8 @@ class Auditor:
             for rule, pattern, value_group in SECRET_RULES:
                 for match in pattern.finditer(line):
                     value = match.group(value_group) if value_group else match.group(0)
+                    if rule == "credential-assignment" and code_reference(match, path, line):
+                        continue
                     if not self.placeholder_allowed(path, value):
                         self.add(Finding("block", "secret", rule, "likely credential or secret material", **context))
             for match in EMAIL_RE.finditer(line):
@@ -360,6 +384,7 @@ class Auditor:
             git(
                 self.repo,
                 "diff-tree",
+                "-c",  # Merge results differing from every parent only.
                 "--root",
                 "--no-commit-id",
                 "--name-only",
@@ -389,9 +414,7 @@ def nul_items(data: bytes) -> list[str]:
 def commits_for_refs(repo: Path, refs: list[str]) -> list[tuple[str, str]]:
     found: dict[str, str] = {}
     for ref in refs:
-        result = git(repo, "rev-list", "--reverse", ref, check=False)
-        if result.returncode != 0:
-            continue
+        result = git(repo, "rev-list", "--reverse", ref)
         for commit in result.stdout.splitlines():
             found.setdefault(commit, ref)
     return list(found.items())
@@ -402,10 +425,14 @@ def list_refs(repo: Path, prefix: str) -> list[str]:
     return [line for line in output.splitlines() if line]
 
 
-def push_commits(repo: Path, upstream_arg: str) -> list[tuple[str, str]]:
+def push_commits(repo: Path, upstream_arg: str, all_head: bool) -> list[tuple[str, str]]:
     head = git(repo, "rev-parse", "--verify", "HEAD", check=False)
     if head.returncode != 0:
         raise PreflightError("push audit requires at least one commit")
+    if all_head:
+        if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+            raise PreflightError("fetch full history before an --all-head audit")
+        return commits_for_refs(repo, ["HEAD"])
     if upstream_arg:
         upstream = git(repo, "rev-parse", "--verify", upstream_arg, check=False)
         if upstream.returncode != 0:
@@ -418,10 +445,7 @@ def push_commits(repo: Path, upstream_arg: str) -> list[tuple[str, str]]:
             label = detected.stdout.strip()
             output = git(repo, "rev-list", "--reverse", f"{label}..HEAD").stdout
         else:
-            label = "unpublished"
-            output = git(repo, "rev-list", "--reverse", "HEAD", "--not", "--remotes").stdout
-            if not output.strip() and not list_refs(repo, "refs/remotes/"):
-                output = git(repo, "rev-list", "--reverse", "HEAD").stdout
+            return commits_for_refs(repo, ["HEAD"])
     return [(commit, f"HEAD vs {label}") for commit in output.splitlines() if commit]
 
 
@@ -516,7 +540,9 @@ def parse_args(argv=None):
         help="audit target or explicit hook setup action",
     )
     parser.add_argument("--policy", default=os.environ.get("PRIVACY_PREFLIGHT_POLICY", DEFAULT_POLICY))
-    parser.add_argument("--upstream", default="", help="push comparison base (defaults to configured upstream)")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--all-head", action="store_true", help="audit all history reachable from HEAD for a new destination")
+    comparison.add_argument("--upstream", default="", help="push comparison base (defaults to configured upstream)")
     parser.add_argument("--ref-prefix", default="refs/codex/", help="prefix used by local-refs mode")
     parser.add_argument("--report", default="", help="optional sanitized JSON report under _code_review/ or _tool_results/")
     return parser.parse_args(argv)
@@ -525,6 +551,8 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     try:
+        if args.mode != "push" and (args.all_head or args.upstream):
+            raise PreflightError("comparison options require push mode")
         repo_result = git(Path.cwd(), "rev-parse", "--show-toplevel", check=False)
         if repo_result.returncode != 0:
             raise PreflightError("run the privacy preflight from inside a Git worktree")
@@ -540,7 +568,7 @@ def main(argv=None):
         elif args.mode == "staged":
             auditor.scan_staged()
         elif args.mode == "push":
-            auditor.scan_commits(push_commits(repo, args.upstream), "push")
+            auditor.scan_commits(push_commits(repo, args.upstream, args.all_head), "push")
         elif args.mode == "remote-history":
             refs = list_refs(repo, "refs/remotes/")
             auditor.scan_commits(commits_for_refs(repo, refs), "remote-history")

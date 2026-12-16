@@ -2,7 +2,7 @@
 
 ## Visible By Default
 
-Human-authored guidance belongs in visible folders. Use `agents/`, `docs/`, `templates/`, `packages/`, and `workspace/`.
+Human-authored guidance belongs in visible folders. Use `agents/`, `docs/`, `templates/`, and `workspace/`.
 
 Do not create hidden human-facing namespaces such as `.agents/`, `.rules/`, or `.prompts/` unless a tool requires that exact path.
 
@@ -23,7 +23,6 @@ The root should contain entrypoints and repo-level infrastructure:
 - `.github/`
 - `agents/`
 - `docs/`
-- `packages/`
 - `templates/`
 - `workspace/`
 
@@ -47,7 +46,6 @@ Managed folders are tracked by Git and form the public project surface:
 - `.github/` - GitHub automation and templates.
 - `agents/` - visible agent harness guidance.
 - `docs/` - durable human documentation.
-- `packages/` - optional package/workspace units.
 - `templates/` - reusable profile and scaffold material.
 - `workspace/` - default active project surface.
 
@@ -55,6 +53,7 @@ Managed folders are tracked by Git and form the public project surface:
 
 Private local folders are ignored by Git and should not appear on GitHub:
 
+- `_roadmap/` holds private plans, priorities and milestones. Create it locally when needed and keep its contents out of Git.
 - `_private/` is for local private state and is ignored.
 - `_code_review/` is for local review scratch notes and is ignored.
 - `_logs/` is for local logs and is ignored.

@@ -19,7 +19,7 @@ Keep the template's Git history and scaffold structure. Create a contribution br
 
 Read [AGENTS.md](AGENTS.md), [README.md](README.md), and [agents/README.md](agents/README.md). For tool or workflow changes, read the relevant shared rules before editing.
 
-Git 2.x and Python 3.10 or newer are required to run the privacy tooling and tests. No Python dependencies need installing. Use the launcher table and verification notes in [Prerequisites](README.md#prerequisites); examples here use `python` and work with `py -3` or `python3` substituted where appropriate.
+Git 2.28+ and Python 3.10 or newer are required to run the privacy tooling and tests. No Python dependencies need installing. Use the launcher examples in [Prerequisites](README.md#prerequisites); examples here use `python` and work with `py -3` or `python3` substituted where appropriate.
 
 Use a Git name and email you intend to publish in this template's history, and check them against [the template's publication policy](agents/privacy-policy.json). Configure them for this checkout with `git config --local user.name` and `git config --local user.email`. For an intentionally public address not already covered, a narrow local allowance can go in ignored `_private/privacy-policy.local.json`; a shared policy change belongs in the pull request and needs maintainer review. CI does not inherit local overrides.
 

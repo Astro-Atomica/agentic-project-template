@@ -103,6 +103,113 @@ class PrivacyPreflightTests(unittest.TestCase):
         run(["git", "add", "-A"], self.repo)
         run(["git", "commit", "-q", "-m", message], self.repo)
 
+    def test_common_credentials_and_email_punctuation(self):
+        value = "synthetic" + "123456789"
+        lines = [key + "=" + value for key in (
+            "SECRET_KEY", "dbPassword", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "DB_PASSWORD", "AWS_SECRET_ACCESS_KEY"
+        )]
+        lines.extend(json.dumps({key: value}) for key in ("password", "api_key"))
+        lines.extend(prefix + value * 3 for prefix in ("github_pat_", "sk-proj-", "sk-ant-"))
+        lines.append("password=" + "abc(d8f7example")
+        lines.append("Email: reader@" + "unapproved.invalid.")
+        (self.repo / "sample.txt").write_text("\n".join(lines), encoding="utf-8")
+        run(["git", "add", "sample.txt"], self.repo)
+        result = self.preflight("staged")
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn(value, result.stdout + result.stderr)
+        for number in range(1, len(lines) + 1):
+            with self.subTest(number=number):
+                self.assertIn(f"sample.txt:{number}:", result.stdout)
+
+    def test_code_references_are_not_literal_credentials(self):
+        (self.repo / "app.ts").write_text("\n".join((
+            "const token " + "= process.env.API_TOKEN",
+            "password" + ": string, token" + ": AuthToken",
+            "const secret " + "= getSecret()",
+            "token" + ": this.config.token",
+        )), encoding="utf-8")
+        (self.repo / "config.py").write_text("\n".join((
+            "token " + '= os.environ["API_TOKEN"]',
+            "password " + '= os.getenv("API_TOKEN")',
+            "token " + '= os.environ.get("API_TOKEN")',
+            "password" + ": Optional[str]",
+        )), encoding="utf-8")
+        (self.repo / "app.js").write_text(
+            "token " + "= import.meta.env.VITE_X;\n" + "token " + "= req.body.token;",
+            encoding="utf-8",
+        )
+        (self.repo / "app.css").write_text(".sk-loading-indicator-component-x {}", encoding="utf-8")
+        result = self.preflight("working")
+        self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_staged_literal_credentials_in_calls(self):
+        value = "synthetic" + "123456789"
+        examples = {
+            "config.py": [
+                "password " + f'= os.getenv("DB_PASSWORD", "{value}")',
+                "password " + f'= os.environ.get("DB_PASSWORD", "{value}")',
+                "password " + f'= SecretStr("{value}")',
+            ],
+            "auth.ts": ["const token " + f'= getToken("{value}");'],
+        }
+        for name, lines in examples.items():
+            (self.repo / name).write_text("\n".join(lines), encoding="utf-8")
+        run(["git", "add", *examples], self.repo)
+        result = self.preflight("staged")
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertNotIn(value, result.stdout + result.stderr)
+        for name, lines in examples.items():
+            for number in range(1, len(lines) + 1):
+                self.assertIn(f"{name}:{number}:", result.stdout)
+
+    def test_typed_literal_assignments(self):
+        for name, declaration in (("api.py", "password: str"), ("api.ts", "const dbPassword: string")):
+            (self.repo / name).write_text(declaration + ' = "synthetic123456"', encoding="utf-8")
+        result = self.preflight("working")
+        self.assertEqual(1, result.returncode)
+        for name in ("api.py", "api.ts"):
+            self.assertIn(name + ":1", result.stdout)
+
+    def test_push_checks_merge_resolution(self):
+        self.commit_all("base")
+        base = run(["git", "rev-parse", "HEAD"], self.repo).stdout.strip()
+        run(["git", "checkout", "-b", "side"], self.repo)
+        (self.repo / "side.txt").write_text("safe", encoding="utf-8")
+        self.commit_all("side")
+        run(["git", "checkout", "-b", "other", base], self.repo)
+        run(["git", "merge", "--no-ff", "--no-commit", "side"], self.repo)
+        (self.repo / "resolution.txt").write_text("password=" + "synthetic1234", encoding="utf-8")
+        self.commit_all("merge")
+        result = self.preflight("push", "--upstream", base)
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("resolution.txt:1", result.stdout)
+
+    def test_push_skips_unchanged_upstream_merge_content(self):
+        self.commit_all("base")
+        base = run(["git", "rev-parse", "HEAD"], self.repo).stdout.strip()
+        run(["git", "checkout", "-b", "published"], self.repo)
+        (self.repo / "old.txt").write_text("old@" + "unapproved.invalid", encoding="utf-8")
+        self.commit_all("published")
+        run(["git", "checkout", "-b", "feature", base], self.repo)
+        (self.repo / "new.txt").write_text("safe", encoding="utf-8")
+        self.commit_all("feature")
+        run(["git", "merge", "--no-ff", "-m", "merge", "published"], self.repo)
+        result = self.preflight("push", "--upstream", "published")
+        self.assertEqual(0, result.returncode, result.stdout)
+
+    def test_first_publication_with_other_remote(self):
+        (self.repo / "old.txt").write_text("old@" + "unapproved.invalid", encoding="utf-8")
+        self.commit_all("private upstream")
+        run(["git", "update-ref", "refs/remotes/private/main", "HEAD"], self.repo)
+        run(["git", "remote", "add", "public", "../new.git"], self.repo)
+        result = self.preflight("push")
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("old.txt", result.stdout)
+        run(["git", "remote", "add", "private", "../private.git"], self.repo)
+        run(["git", "branch", "--set-upstream-to=private/main"], self.repo)
+        self.assertEqual(0, self.preflight("push").returncode)
+        self.assertEqual(1, self.preflight("push", "--all-head").returncode)
+
     def test_staged_secret_is_blocked_and_never_printed(self):
         leaked_value = "ghp_1234567890" + "abcdefghijklmnopqrstuvwxyzAB"
         (self.repo / "unsafe.txt").write_text("token=" + leaked_value + "\n", encoding="utf-8")

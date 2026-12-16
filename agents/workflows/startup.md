@@ -1,6 +1,6 @@
 # Startup Workflow
 
-Use this once when adapting the scaffold into a new project. Ordinary tasks use the relevant links in root `AGENTS.md`.
+For the minimal project follow the [starter instructions](../../README.md#start-a-project). Use this workflow only when adapting the full library. Ordinary tasks use the relevant links in root `AGENTS.md`.
 
 ## Customize The Project
 

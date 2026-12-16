@@ -105,6 +105,7 @@
       { "id": "build-output", "pattern": "**/_build/**" },
       { "id": "local-review-output", "pattern": "**/_code_review/**" },
       { "id": "local-tool-output", "pattern": "**/_tool_results/**" },
+      { "id": "private-roadmap", "pattern": "**/_roadmap/**" },
       { "id": "local-private-state", "pattern": "**/_private/**" }
     ]
   },

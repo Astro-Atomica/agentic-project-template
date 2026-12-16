@@ -13,7 +13,7 @@ Customize the policy before the first project commit.
 5. Keep only unmistakably fake placeholder-secret formats in `allowedPlaceholderSecrets`. An example file is not permission to commit a working test or development credential.
 6. Add project media roots, account-specific application paths, generated folders, and any intentionally public exceptions narrowly.
 
-This repository's policy includes its maintainer's explicitly approved public email address. That is a repository-specific allowance, not a rule for generated projects; remove or replace it when adapting the scaffold. An address is not private merely because it uses a personal email provider. Approval and the intended publication policy determine which identities may be published.
+The generator omits the maintainer allowance. This repository's policy includes its maintainer's explicitly approved public email address. That is a repository-specific allowance, not a rule for generated projects; remove or replace it when adapting the scaffold. An address is not private merely because it uses a personal email provider. Approval and the intended publication policy determine which identities may be published.
 
 Local policy fragments use the same JSON shape and extend list values from the tracked policy. CI can supply a JSON fragment through `PRIVACY_PREFLIGHT_POLICY_JSON`. Treat both environment variables as sensitive configuration and do not print them.
 
@@ -21,7 +21,7 @@ The `ruleDefinitionPaths` setting only suppresses self-matches for configured id
 
 ## Commands
 
-Run from the repository root with Python 3.10+ and Git 2.x installed. Examples use `python`; choose the appropriate launcher from the root [prerequisites](../../README.md#prerequisites).
+Run from the repository root with Python 3.10+ and Git 2.28+ installed. Examples use `python`; choose the appropriate launcher from the root [prerequisites](../../README.md#prerequisites).
 
 ```text
 python -m unittest discover -s agents/tools/tests -v
@@ -35,7 +35,7 @@ python agents/tools/privacy_preflight.py local-refs
 
 - `working` scans tracked and non-ignored untracked files, current Git identity, and reports ignored artifact roots as warnings.
 - `staged` scans the complete index plus current author and committer identity. This is the commit gate.
-- `push` scans author/committer identities, complete commit subjects and bodies, and files changed by commits ahead of the configured upstream. Use `--upstream origin/main` when the branch has no upstream or needs an explicit comparison base.
+- `push` scans author/committer identities, complete commit subjects and bodies, and files changed by commits ahead of the configured upstream. Without an upstream it audits all reachable HEAD commits. For a new destination use `push --all-head` even if another remote tracks this branch. For an existing destination fetch and select its base with `push --upstream origin/main`. Merge audits cover changes relative to all parents. The optional pre-push hook uses the configured upstream, so run the explicit command when changing destinations.
 - `remote-history` scans history reachable from fetched `refs/remotes/**`. Fetch first; the command cannot inspect remote objects that do not exist locally.
 - `local-refs` scans `refs/codex/**` by default. Use `--ref-prefix` for another auxiliary namespace.
 

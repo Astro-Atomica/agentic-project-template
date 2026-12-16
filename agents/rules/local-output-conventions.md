@@ -4,6 +4,7 @@ Use these ignored folders to keep agent and tool byproducts predictable.
 
 ## Folders
 
+- `_roadmap/` holds private plans, priorities and milestones. Create it locally when needed and keep its contents out of Git.
 - `_private/` - private local notes, secrets, machine paths, account-specific state.
 - `_code_review/` - review notes, draft findings, raw diffs, command summaries, review artifacts.
 - `_logs/` - logs from tools, scripts, agents, dev servers, debugging, and test runs.
@@ -16,7 +17,7 @@ Use these ignored folders to keep agent and tool byproducts predictable.
 
 - These folders are ignored by Git by default.
 - Do not use them as canonical documentation.
-- Promote durable knowledge into `docs/`, `agents/`, `workspace/`, or `packages/`.
+- Promote durable knowledge into `docs/`, `agents/` or `workspace/`.
 - Keep raw byproducts local unless the user explicitly asks to preserve or publish them.
 - If a generated artifact becomes part of the source of truth, move it to a visible tracked folder and explain why.
 - Keep browser profiles, cookies, storage state, Playwright captures, screenshots, traces, videos, and signed-in local-app exports local. Review and sanitize any artifact explicitly promoted to source.
