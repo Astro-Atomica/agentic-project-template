@@ -2,7 +2,7 @@
 
 Immediately after the initial web app/page prototype, provide a browser-accessible
 **Test sitemap** (for example `/test-sitemap`). Link it from development/preview
-navigation and include its URL in the prototype handoff. Maintain it as page types
+navigation and include its Uniform Resource Locator (URL) in the prototype handoff. Maintain it as page types
 and states change, including for single-page apps.
 
 ## Coverage
@@ -16,7 +16,7 @@ and states change, including for single-page apps.
 - Reuse actual page/component implementations. Existing stories or fixtures can
   be link targets; a separate duplicate implementation is insufficient.
 - Label each entry with its page/state, working inspection link, required test
-  role/fixture, and expected HTTP code or client-only/no-response status. Clearly
+  role/fixture, and expected Hypertext Transfer Protocol (HTTP) code or client-only/no-response status. Clearly
   distinguish simulated error previews (often served with 200) from real errors.
 - Keep planned but unimplemented types visible as pending, without fake links.
   Every implemented type and applicable state needs a working inspection path
@@ -36,7 +36,7 @@ are insufficient. Use synthetic data and supported test roles without bypassing
 real authorization. Inspection links must not send real messages, make purchases,
 change real records, or disrupt a service.
 
-This human review page is separate from the [public XML sitemap](page-metadata.md#generate-and-maintain-the-public-sitemap).
+This human review page is separate from the [public Extensible Markup Language (XML) sitemap](page-metadata.md#generate-and-maintain-the-public-sitemap).
 Exclude test previews from that public inventory.
 
 Compare the page with the route/type inventory, follow every inspection link,

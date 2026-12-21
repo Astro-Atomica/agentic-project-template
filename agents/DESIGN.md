@@ -42,7 +42,7 @@ For each role, document:
    styling.
 
 Keep font definitions centralized in as few implementation surfaces as the
-project allows, such as design tokens, CSS variables, theme config, or platform
+project allows, such as design tokens, Cascading Style Sheets (CSS) variables, theme config, or platform
 style constants. Components should reference semantic roles instead of
 hard-coding font families.
 
@@ -90,7 +90,7 @@ A CTA is appropriate when it serves that purpose; it is not a universal
 requirement for every site or app. Avoid letting decorative heroes, oversized
 branding, or introductory copy push the actual value out of the initial view.
 
-The fold depends on viewport size and browser UI. Verify representative desktop
+The fold depends on viewport size and browser User Interface (UI). Verify representative desktop
 and mobile initial views, accounting for persistent navigation and overlays.
 Preserve readable text, accessible controls, and natural scrolling rather than
 shrinking or crowding the interface to fit everything above an arbitrary line.

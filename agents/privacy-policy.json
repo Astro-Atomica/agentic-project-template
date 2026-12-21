@@ -12,8 +12,7 @@
     "allowedEmailPatterns": [
       "^jdavid\\.net@gmail\\.com$",
       "^[A-Za-z0-9._%+-]+@users\\.noreply\\.github\\.com$",
-      "^[A-Za-z0-9._%+-]+@example\\.(?:com|org|net)$",
-      "^git@github\\.com$"
+      "^[A-Za-z0-9._%+-]+@example\\.(?:com|org|net)$"
     ],
     "disallowedPersonalIdentifiers": [
       "Example Personal Name",
@@ -75,6 +74,7 @@
       { "id": "playwright-cli", "pattern": "**/.playwright-cli/**" },
       { "id": "playwright-report", "pattern": "**/playwright-report/**" },
       { "id": "browser-test-results", "pattern": "**/test-results/**" },
+      { "id": "browser-trace-folder", "pattern": "**/traces/**" },
       { "id": "browser-trace", "pattern": "**/*trace*.zip" },
       { "id": "browser-network-capture", "pattern": "**/*.har" },
       { "id": "screenshot-folder", "pattern": "**/screenshots/**" },
@@ -103,6 +103,8 @@
       { "id": "build-output", "pattern": "**/dist/**" },
       { "id": "build-output", "pattern": "**/build/**" },
       { "id": "build-output", "pattern": "**/_build/**" },
+      { "id": "local-log-folder", "pattern": "**/_logs/**" },
+      { "id": "local-export-folder", "pattern": "**/_exports/**" },
       { "id": "local-review-output", "pattern": "**/_code_review/**" },
       { "id": "local-tool-output", "pattern": "**/_tool_results/**" },
       { "id": "private-roadmap", "pattern": "**/_roadmap/**" },
@@ -115,8 +117,7 @@
   "scan": {
     "maxTextBytes": 1048576,
     "ruleDefinitionPaths": [
-      "agents/privacy-policy.json",
-      "agents/tools/privacy_preflight.py"
+      "agents/privacy-policy.json"
     ]
   }
 }

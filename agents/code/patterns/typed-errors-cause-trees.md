@@ -4,7 +4,7 @@ Use this file for typed-error- and cause-tree-specific rules about expected fail
 
 Reference: [Effect Cause](https://effect-ts.github.io/effect/effect/Cause.ts.html).
 
-In software development, typed errors make expected failure cases explicit, while cause trees preserve the full story of how work failed. Use this pattern when failures can come from validation, IO, permissions, network calls, subprocesses, retries, parallel branches, defects, or cancellation. Good cause modeling keeps user-facing messages separate from diagnostic detail, preserves original causes, and avoids flattening distinct failures into vague strings.
+In software development, typed errors make expected failure cases explicit, while cause trees preserve the full story of how work failed. Use this pattern when failures can come from validation, Input/Output (IO), permissions, network calls, subprocesses, retries, parallel branches, defects, or cancellation. Good cause modeling keeps user-facing messages separate from diagnostic detail, preserves original causes, and avoids flattening distinct failures into vague strings.
 
 In agentic programming, typed errors and cause trees help agents distinguish bad input, unavailable tools, permission problems, flaky services, defects, and user cancellations. A structured failure value gives the next agent evidence to inspect instead of a chat fragment or stack trace guess. When agents add a new failure path, they should add tests or examples that show the typed error and the preserved cause.
 

@@ -11,7 +11,7 @@ In agentic programming, state machines reduce ambiguity for both humans and agen
 ## Related Patterns
 
 1. [Event streams](event-streams.md) often provide the events that trigger transitions and the audit log that proves which path occurred.
-2. [Functional reactive programming](functional-reactive-programming.md) can derive UI or system state from machine state and transition events.
+2. [Functional reactive programming](functional-reactive-programming.md) can derive User Interface (UI) or system state from machine state and transition events.
 3. [Object-oriented design](object-oriented.md) can encapsulate a machine behind a domain object, service, or policy interface.
 4. [Stigmergy](stigmergy.md) appears when the current state, transition history, or validation artifacts guide the next human or agent action.
 

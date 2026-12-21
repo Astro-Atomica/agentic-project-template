@@ -1,4 +1,4 @@
-# Composable UX Testing Workflow
+# Composable User Experience (UX) Testing Workflow
 
 Use this workflow for UX features that transform state, data, layout, navigation, or visible interaction.
 

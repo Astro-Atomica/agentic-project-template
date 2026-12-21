@@ -1,5 +1,16 @@
-# Root local underscore folders
+# Local underscore folders (root /_*/ plus designated private/byproduct folders at any depth)
 /_*/
+_private/
+_roadmap/
+_code_review/
+_logs/
+_exports/
+_tool_results/
+_build/
+_cache/
+
+# First-use generated skill helpers in this template repository
+agents/skills/*/scripts/
 
 # Generated output
 dist/

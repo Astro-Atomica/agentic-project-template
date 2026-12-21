@@ -1,0 +1,20 @@
+# Require maintainer review on CI workflows, agent instruction entrypoints, starter/ignore templates,
+# publication policy, and skill definitions.
+#
+# GitHub CODEOWNERS ownership note:
+# - GitHub accepts individual @username handles or @org/team-slug handles with write access
+#   (bare @organization handles are ignored by GitHub CODEOWNERS).
+# - @Astro-Atomica applies when Astro-Atomica is a personal user account with write access;
+#   if hosted under a GitHub Organization, replace @Astro-Atomica with @Astro-Atomica/<maintainer-team>
+#   or personal maintainer @username handles and confirm zero warnings in GitHub's CODEOWNERS check.
+# - Pair with repository rulesets / branch protection ("Require review from Code Owners").
+/.github/ @Astro-Atomica
+/.gitignore @Astro-Atomica
+/templates/ignore.in @Astro-Atomica
+/templates/project.md.in @Astro-Atomica
+/AGENTS.md @Astro-Atomica
+/CLAUDE.md @Astro-Atomica
+/workspace/AGENTS.md @Astro-Atomica
+/.agents/ @Astro-Atomica
+/agents/privacy-policy.json @Astro-Atomica
+/agents/skills/ @Astro-Atomica

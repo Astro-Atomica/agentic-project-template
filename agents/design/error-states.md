@@ -8,7 +8,7 @@ full page or new endpoint for every code.
 
 ## Coverage
 
-| Page or state | HTTP response | When applicable and useful recovery |
+| Page or state | Hypertext Transfer Protocol (HTTP) response | When applicable and useful recovery |
 | --- | --- | --- |
 | Page not found | **404 Not Found** | Public websites: link home or to a relevant section; search when available |
 | Permanently removed content | **410 Gone** | Deliberately retired content with no replacement: explain removal and offer alternatives; redirect moved content to its actual replacement instead |
@@ -28,7 +28,7 @@ full page or new endpoint for every code.
 | Connection failure or offline state | **No HTTP response received** | Network-dependent interactions: preserve usable content and work; offer retry when connectivity returns |
 
 
-Use valid HTTP semantics and preserve established API contracts rather than
+Use valid HTTP semantics and preserve established Application Programming Interface (API) contracts rather than
 changing codes to match an example. A page may return 200 while its API request
 fails; check the relevant request. Keep API errors in their documented format.
 A 401 response needs the appropriate `WWW-Authenticate` header; a browser sign-in
@@ -79,7 +79,7 @@ and purchases, with accessible details and a useful onward action.
   when that workflow exists.
 
 Base success on the responsible service's verified result, not merely a redirect
-or URL parameter. Represent pending, failed, canceled, and unknown outcomes
+or Uniform Resource Locator (URL) parameter. Represent pending, failed, canceled, and unknown outcomes
 truthfully. Refresh/back/revisit must not repeat the operation. Direct visits
 without context must not fabricate success or expose another user's details.
 Keep private confirmation data out of public metadata and sitemaps.

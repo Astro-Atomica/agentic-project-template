@@ -3,7 +3,7 @@
 For websites and apps, raise an analytics checkpoint once the initial prototype
 has a meaningful user flow and revisit unresolved setup before launch. Remind
 the developer to install/configure the selected analytics tool, instrument useful
-events, and verify delivery. An SDK dependency or script tag alone does not
+events, and verify delivery. A Software Development Kit (SDK) dependency or script tag alone does not
 establish working analytics.
 
 ## Ask What Matters
@@ -35,7 +35,7 @@ or `_private/feature-requests.md` and do not repeatedly ask unchanged questions.
    secret credentials server-side and out of source control.
 3. **Instrument the core flow:** track page/screen views and meaningful entry,
    start, completion, and failure points. For sales, this might be offer viewed,
-   CTA clicked, checkout started, and purchase confirmed. For an app, it might be
+   Call To Action (CTA) clicked, checkout started, and purchase confirmed. For an app, it might be
    task started, useful result produced, and saved/exported. For forms, capture
    meaningful form start, validation failure categories, and confirmed submission.
 4. **Configure a small report in the chosen tool:** show traffic, core task/conversion
@@ -68,12 +68,12 @@ window and accounting for incomplete sessions or blocked telemetry.
 ## Data Boundaries And Maintenance
 
 Allowlist properties. Exclude raw form values, free-text searches, credentials,
-private document content, sensitive URLs/query strings, and unnecessary personal
+private document content, sensitive Uniform Resource Locators (URLs) / query strings, and unnecessary personal
 data. Prefer route templates, action identifiers, error categories, and coarse
 dimensions. Do not automatically enable session replay, screenshots, or broad
 autocapture as part of a basic install; scope those separately if requested.
 Follow the [privacy/cookie guidance](../design/policy-pages.md) and update notices
-to match the actual implementation. Do not let analytics block the primary UI or
+to match the actual implementation. Do not let analytics block the primary User Interface (UI) or
 break a task when the provider is unavailable.
 
 Verify initial and client-side navigation without double-counting, repeat clicks,

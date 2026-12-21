@@ -32,7 +32,7 @@ Reasoning: DRY is about reducing semantic duplication, not forcing unrelated cod
 Code should be organized into small, understandable units with clear inputs, outputs, and responsibilities.
 
 1. Keep modules focused on one coherent responsibility.
-2. Push reusable logic out of large UI, command, route, or orchestration files.
+2. Push reusable logic out of large User Interface (UI), command, route, or orchestration files.
 3. Hide implementation details behind stable boundaries.
 4. Prefer composition of small modules over large all-knowing files.
 5. Make dependencies explicit so modules can be tested and replaced.
@@ -78,9 +78,11 @@ Reasoning: code and config change for different reasons. Keeping them distinct m
 ## Random Choices Must Use A Program
 
 The [working agreement](../AGENTS.md) covers agent-made decisions. Follow the
-[random skill](skills/random/SKILL.md) for draws, sampling and replay. This rule
-does not change application RNG algorithms. Use a cryptographically secure
-generator for security-sensitive work and keep secret results out of logs.
+[random skill](skills/random/SKILL.md) for draws, sampling and replay, using the
+project's [script-language selection rule](#supported-targets) whenever local code
+runs on the machine. This rule does not change application Random Number Generator (RNG) algorithms. Use a
+cryptographically secure generator for security-sensitive work and keep secret
+results out of logs.
 
 ## Security Concerns
 
@@ -93,18 +95,18 @@ generator for security-sensitive work and keep secret results out of logs.
 ## Privacy And Data Leaks
 
 1. Do not commit secrets, full local paths, usernames, tokens, passwords, private keys, credentials, or machine-specific account data.
-2. Do not commit email addresses, street addresses, phone numbers, SSNs, account numbers, or any other personal or private information without explicit approval.
+2. Do not commit email addresses, street addresses, phone numbers, Social Security Numbers (SSNs), account numbers, or any other personal or private information without explicit approval.
 3. Treat secrets in comments, deleted files, old commits, logs, generated output, and review artifacts as real leaks. Once committed, sensitive data is buried in Git history and can be very difficult to remove or hide.
 4. Treat accidentally committed secrets as very high risk in public, shared, or open source repositories. Committed secrets should be assumed likely to become compromised secrets.
 5. Treat a committed secret as both an active credential incident and an information-exposure incident. Revoke or rotate it and remove public evidence immediately and in parallel; then audit, coordinate, rewrite reachable history, and verify both containment paths.
 6. Keep private notes, raw tool outputs, logs, exports, caches, and review artifacts in ignored underscore folders.
-7. Use the configured privacy preflight as a commit and publication gate. Run staged, push-range, history, and auxiliary-ref modes according to the [privacy rules](rules/privacy-and-publication.md).
+7. Use the [Git publication checks](rules/privacy-and-publication.md#git-publication-checks) and [`agents/privacy-policy.json`](privacy-policy.json) as a commit and publication gate across working tree, staged index, outgoing push range, remote history, and auxiliary refs.
 8. Do not treat a new `.gitignore` rule as remediation for content already tracked, committed, or retained by another ref.
 
 ## Verification
 
 - Choose checks that demonstrate the requested behavior and likely regressions. Add focused tests for behavior changes, bug fixes, and shared contracts where they provide useful confidence.
-- TDD is an available technique, not a required sequence for every edit. Documentation and low-impact mechanical changes can use direct checks rather than new tests that mirror the implementation.
+- Test-Driven Development (TDD) is an available technique, not a required sequence for every edit. Documentation and low-impact mechanical changes can use direct checks rather than new tests that mirror the implementation.
 - Run relevant existing checks and address failures caused by the change. Broaden or repeat verification when changes, failures, or unresolved risks justify it.
 - Observe visual and interactive results in the app or a representative rendered surface. State what was checked and any remaining observation gaps.
 
@@ -114,7 +116,7 @@ Performance is a requirement and a feature, not an afterthought.
 
 1. Treat performance as part of user experience. Slow software can feel frozen, confusing, broken, or unusable.
 2. Treat performance as an energy concern. Wasteful work can waste battery, compute, bandwidth, and infrastructure.
-3. Do not guess at the performance of a function, API, tool, page, or workflow. Test it.
+3. Do not guess at the performance of a function, Application Programming Interface (API), tool, page, or workflow. Test it.
 4. Run a small, simple experiment and produce a baseline before making performance claims.
 5. Choose an evaluation tool appropriate to the surface: benchmark, profiler, trace, timing log, load test, browser performance panel, screenshot/video timing, or resource monitor.
 6. Record the baseline, input size, environment, command, and result location so future agents can compare changes.
@@ -126,14 +128,23 @@ The agent should advise the user on how to keep the project's edit-review loop f
 
 1. Treat slow feedback loops as technical debt, product risk, and engineering risk. Fast feedback enables several focused good changes; slow feedback encourages one large, risky change.
 2. Prefer hot reload, direct app inspection, internal state inspection, screenshots, logs, and targeted tests when working on web pages, apps, and visual interfaces.
-3. Avoid relying only on slow continuous integration for debugging. A slow CI-only loop makes agentic workflows tedious, error-prone, and easy to abandon.
+3. Avoid relying only on slow Continuous Integration (CI) for debugging. A slow CI-only loop makes agentic workflows tedious, error-prone, and easy to abandon.
 4. When build or test loops get long, recommend improving the pipeline: parallel tasks, cached builds, affected-only tests, focused test commands, stable fixtures, or faster local previews.
-5. Make loop speed visible. Document useful commands, expected runtimes, ports, preview URLs, and observation tools.
+5. Make loop speed visible. Document useful commands, expected runtimes, ports, preview Uniform Resource Locators (URLs), and observation tools.
 6. Treat loop improvements as enabling work, not gold plating, when they materially improve iteration speed and reliability.
 
 ## Supported Targets
 
 For a new project, record the required runtime/platform floor when choosing its stack. Preserve established support in existing projects. Ask when a change needs an unresolved support decision; add or remove compatibility paths only within the agreed scope.
+
+Keep repositories free of unrequested scripts and language runtimes (for example, do not drop Python, Node.js, or shell scripts into a Rust or Swift project unless requested). Express reusable skill and helper logic in shared guidance as concise, explicitly labeled **pseudo code** rather than pre-bundled scripts. Whenever a skill, check, or automation needs executable code or helper scripts to run on the machine and `workspace/AGENTS.md` has not yet recorded a script language:
+
+1. **Ask first** whether the user wants skill or helper scripts in a particular language.
+2. **Yes:** use the language the user selects and record it in `workspace/AGENTS.md`.
+3. **No preference:** choose the best language already configured for the project and environment without introducing unrelated runtimes.
+4. **No suitable language configured:** recommend a language that fits the project and environment, and wait for confirmation before adding or installing it.
+
+Reasoning: languages, toolchains, and coding agents progress rapidly. Concrete checked-in template code is too authoritative—agents copy it forward verbatim, letting old habits die hard. Labeled pseudo code paired with first-use generation forces the agent to write idiomatic code suited to the project's stack and the best knowledge available at that moment in time, so greenfield projects do not inherit stale patterns or foreign runtimes. Once a project is started, real application code, build tooling, and project or skill scripts are encouraged according to the project's goals and chosen stack.
 
 ## Named Event Handlers And Callbacks
 
@@ -154,35 +165,18 @@ callbacks help keep files flatter, dependencies explicit, and lifecycles observa
 6. Diagnostics: named functions appear clearly in stack traces, profiles, logs, and developer tools.
 7. Leak prevention: naming alone does not release resources. Every listener, timer, animation frame, subscription, observer, or external callback registration must also have explicit symmetric teardown or cancellation. Any intentionally captured values must be bounded and auditable.
 8. Code review: inspect complex callbacks and hidden closure dependencies. Extract behavior when that improves clarity, reuse, or testing, and verify the cleanup path.
-9. Thin adapters: when a value genuinely must be captured at registration or schedule time, pass it through a minimal adapter such as `() => handleSnapTimeout(snapId)`. The adapter delegates; it does not own behavior.
+9. Thin adapters: when a value genuinely must be captured at registration or schedule time, pass it through a minimal adapter that forwards the value to a named handler; the adapter delegates and does not own behavior.
 
-Example:
+Pseudo code:
 
-```js
-// At module or stable component scope: named, reusable, testable.
-function handleNodeTransitionStart(event) { /* ... */ }
-function handleNodeTransitionEnd(event) { /* ... */ }
-function handleSnapQuietTimeout(snapId) { /* ... */ }
+```text
+define named handlers at module or component scope: on_start(event), on_end(event), on_timeout(id)
+attach(target): register(target, "start", on_start); register(target, "end", on_end)
+detach(target): unregister(target, "start", on_start); unregister(target, "end", on_end)
 
-function attachNodeListeners(target) {
-  target.addEventListener("transitionstart", handleNodeTransitionStart);
-  target.addEventListener("transitionend", handleNodeTransitionEnd);
-}
-
-function detachNodeListeners(target) {
-  target.removeEventListener("transitionstart", handleNodeTransitionStart);
-  target.removeEventListener("transitionend", handleNodeTransitionEnd);
-}
-
-attachNodeListeners(element);
-const snapQuietTimer = setTimeout(
-  () => handleSnapQuietTimeout(currentSnapId),
-  SNAP_EDGE_TAIL_MS,
-);
-
-// Teardown uses the same listener identities and cancels scheduled work.
-detachNodeListeners(element);
-clearTimeout(snapQuietTimer);
+attach(element)
+timer = schedule(delay, () -> on_timeout(current_id))
+on teardown: detach(element); cancel(timer)
 ```
 
 ## File Length

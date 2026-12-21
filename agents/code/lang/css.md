@@ -1,4 +1,4 @@
-# CSS Rules
+# Cascading Style Sheets (CSS) Rules
 
 Put general programming guidance in `agents/PRINCIPLES.md`, `agents/code/README.md`, or the most general file you can. Placing it in a language- or pattern-specific file limits it to only that language or pattern.
 
@@ -6,7 +6,7 @@ Put general programming guidance in `agents/PRINCIPLES.md`, `agents/code/README.
 
 CSS should make layout and styling predictable, inspectable, and easy to change without creating a parallel application architecture inside selectors.
 
-1. Prefer readable semantic selectors for durable UI concepts.
+1. Prefer readable semantic selectors for durable User Interface (UI) concepts.
 2. Prefer small utility classes for generic layout, spacing, typography, and state composition.
 3. Use design tokens, CSS custom properties, or project config for values that repeat.
 4. Keep selectors shallow enough that changing markup does not require hunting through fragile descendant chains.
@@ -17,7 +17,7 @@ CSS should make layout and styling predictable, inspectable, and easy to change 
 Use native CSS nesting to keep related selectors together and make component scope obvious.
 
 Native CSS nesting does not support Sass-style selector concatenation. Write
-the complete class name when nesting BEM-like element or modifier selectors.
+the complete class name when nesting Block Element Modifier (BEM)-like element or modifier selectors.
 
 Write:
 
@@ -66,9 +66,9 @@ Selectors should communicate intent without becoming overly coupled to markup.
 
 1. Use semantic class names for stable product or component concepts.
 2. Use element selectors only when the element meaning matters, such as `button.action`, `nav.primary`, or `article.summary`.
-3. Avoid selectors that depend on incidental DOM depth, such as long chains of nested `div` selectors.
+3. Avoid selectors that depend on incidental Document Object Model (DOM) depth, such as long chains of nested `div` selectors.
 4. Avoid encoding visual values directly into semantic class names unless the class is intentionally a utility.
-5. Do not use IDs for styling unless the project has an explicit reason; IDs are too specific and hard to override.
+5. Do not use Identifiers (IDs) for styling unless the project has an explicit reason; IDs are too specific and hard to override.
 
 Good:
 
@@ -142,7 +142,7 @@ Responsive CSS should adapt structure, not merely shrink everything.
 State styles should be explicit, accessible, and easy to reason about.
 
 1. Represent durable component states with named classes or attributes.
-2. Prefer ARIA and data attributes for state selectors when they reflect real UI state, such as `[aria-expanded="true"]` or `[data-state="open"]`.
+2. Prefer Accessible Rich Internet Applications (ARIA) and data attributes for state selectors when they reflect real UI state, such as `[aria-expanded="true"]` or `[data-state="open"]`.
 3. Use a state class in the ancestor chain when one state intentionally toggles presentation across descendants.
 4. Keep ancestor state selectors scoped to the component or surface that owns the state.
 5. Always define visible focus states for interactive elements.
@@ -175,7 +175,7 @@ Example:
 Specificity should stay low and intentional.
 
 1. Prefer class, attribute, and `:where()` selectors over deeply nested selectors.
-2. Treat `!important` as a warning sign. If it is required to achieve a result, there is likely a CSS, HTML, or JavaScript architecture flaw forcing the override.
+2. Treat `!important` as a warning sign. If it is required to achieve a result, there is likely a CSS, HyperText Markup Language (HTML), or JavaScript architecture flaw forcing the override.
 3. Flag any `!important` usage as technical debt for later code review, even when it is temporarily necessary.
 4. Allow `!important` only for deliberate utility overrides, integration boundaries, or emergency patches with a clear explanation.
 5. Keep component selectors scoped to the component root.

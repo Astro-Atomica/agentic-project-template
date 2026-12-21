@@ -6,7 +6,7 @@ Reference: [Functional reactive programming](https://en.wikipedia.org/wiki/Funct
 
 In software development, functional reactive programming models changing values as signals, streams, and derived computations. Use it when state needs to update predictably from inputs over time, especially in interfaces, simulations, dashboards, editors, and asynchronous systems. Good FRP keeps pure derivations separate from effects, makes dependency direction clear, avoids hidden mutation, and gives every subscription or effect a visible lifecycle.
 
-In agentic programming, FRP helps agents reason about cause and effect. When a UI, workflow, or data pipeline is expressed as inputs, derived state, and effects, an agent can test a small input change and observe the expected output without spelunking through unrelated imperative code. This keeps edit-review loops tight because the agent can validate one reactive path at a time.
+In agentic programming, FRP helps agents reason about cause and effect. When a User Interface (UI), workflow, or data pipeline is expressed as inputs, derived state, and effects, an agent can test a small input change and observe the expected output without spelunking through unrelated imperative code. This keeps edit-review loops tight because the agent can validate one reactive path at a time.
 
 ## Related Patterns
 

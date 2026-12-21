@@ -2,57 +2,65 @@
 
 ## Choosing where behavior belongs
 
-Keep a rule in Markdown if the agent must follow it even when skill discovery fails. Use a skill for a recognizable request with a repeatable procedure that benefits from examples, resources or executable checks. A command that already does the whole job can stay a command.
+Keep a rule in Markdown if the agent must follow it even when skill discovery fails. Use a skill for a recognizable request with a repeatable procedure that benefits from examples, resources or built-in Operating System (OS) / Git checks. A Git or OS command that already does the whole job can stay a command.
 
 | Task | Preferred home | Reason |
 | --- | --- | --- |
-| Random selection | One directive plus the [random skill](random/SKILL.md) | Every draw needs a real RNG. Only draws need the sampling, weighting and replay procedure. |
-| Council | [Council skill](council/SKILL.md) | Explicit requests trigger independent scores and refinement. |
-| Pre-merge review | [Review gate](review-gate/SKILL.md) | Every selected reviewer must pass the final revision. |
-| Publication and privacy | Root directive and existing preflight CLI | The gate applies before every publication. A skill wrapper adds no enforcement. |
-| Project setup | Starter CLI and startup checklist | A fixed file list and explicit options are easy to test. Introduce a skill if adaptation across existing projects becomes a recurring task. |
-| Private roadmap | Root directive and local files | Location, visibility and when to consult plans are standing rules. A skill could later reconcile milestones across multiple sources. |
-| Verification | Root directive and workspace acceptance check | The project owns the commands and expected results. A reusable browser or hardware test procedure may merit its own skill. |
-| Web readiness | [Web readiness skill](web-readiness/SKILL.md) | Check the affected web features or run the full prototype and release checklist. |
-| Reviews and releases | Task-scoped Markdown workflows | Keep review criteria readable. Promote a workflow when it repeatedly gathers evidence or produces a defined artifact across projects. |
-| Design principles, support targets and model preferences | Reference Markdown or scoped instructions | These are decisions agents consult while doing other work. |
+| Random selection | One directive plus the [random skill](random/SKILL.md) | Every draw needs a real OS Random Number Generator (RNG); only draws need the sampling, weighting and replay rules. |
+| Council | [Council skill](council/SKILL.md) | Explicit requests trigger independent cross-model scores and refinement. |
+| Pre-merge review | [Review gate](review-gate/SKILL.md) | Every selected reviewer must pass the bound Git revision or manifest. |
+| Publication and privacy | Root directive, [`privacy-policy.json`](../privacy-policy.json), and Git checks | The gate applies before every commit and push without external runtimes. |
+| Project setup | Five-file copy steps in [`README.md`](../../README.md#start-a-project) and [startup checklist](../workflows/startup.md) | Direct file copies need zero language runtimes and stay transparent. |
+| Private roadmap | Root directive and local files | Location, visibility and when to consult plans are standing rules. |
+| Verification | Root directive and workspace acceptance check | The project owns its commands and expected results. |
+| Web readiness | [Web readiness skill](web-readiness/SKILL.md) (full library) | Check affected web features or run the full prototype/release checklist when `agents/design/` and `agents/workflows/` are present. |
+| Reviews and releases | Task-scoped Markdown workflows | Keep review criteria readable without extra wrappers. |
+| Design principles, support targets and model preferences | Reference Markdown or scoped instructions | Decisions agents consult while doing other work. |
+
+## Starter skills vs full-library skills
+
+Starter skills (`random`, `council` + `high-council`, and `review-gate`) ship in this template as pure Markdown with zero pre-bundled scripts, keeping single-language repositories (such as Rust, Swift, Go, or C#) free of unrelated runtimes. Where a skill defines local executable logic, the template uses concise, labeled **pseudo code** rather than concrete code: concrete template code is overly authoritative and anchors agents to dated idioms, whereas pseudo code forces first-use generation suited to the chosen language and current agent/ecosystem knowledge so greenfield projects never inherit stale habits. Once a project is started, real code and generated helper scripts aligned with the project's goals and chosen stack are first-class project assets.
+
+Whenever a skill or task needs local helper code to run on the machine and `workspace/AGENTS.md` does not yet specify a language, the agent asks first whether the user wants scripts in a particular language:
+
+- **Yes:** use the user's chosen language (and record it in `workspace/AGENTS.md`).
+- **No:** pick the best language already configured in the project or environment without adding unrelated runtimes.
+- **No suitable language configured:** recommend a fitting language and wait for confirmation.
+
+Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths to add any starter skill to a minimal five-file starter project (copy `high-council` alongside `council`). Each `.agents/skills/<name>/SKILL.md` adapter points to `agents/skills/<name>/SKILL.md` with identical frontmatter. Check which source the client loads if a personal installation has the same name.
+
+[Web readiness](web-readiness/SKILL.md) routes across [`agents/DESIGN.md`](../DESIGN.md), [`agents/design/`](../design), and [`agents/workflows/analytics.md`](../workflows/analytics.md). Because those guides transitively reference [`agents/PRINCIPLES.md`](../PRINCIPLES.md), [`agents/rules/`](../rules), and [`agents/skills/random/`](random/SKILL.md), `web-readiness` is a **full-library skill**; adopt it via a full template clone or fork.
 
 ## T3 review skills
 
-Use `--with-council` or `--with-review-gate` when generating a project. Each full skill lives in `agents/skills/<name>/SKILL.md`. Its matching `.agents/skills/<name>/SKILL.md` adapter points there. Keep the frontmatter identical. Check which source the client loads if a personal installation has the same name.
+`council` and `high-council` both require T3 delegation (`orchestrator_capabilities` and `delegate_task`), configure once per checkout on first use, and reuse `_private/council.json` until you ask to reconfigure. Council defaults to medium effort or thought level for Astra, Fable, Neon and Carbon and high for Sol and Opus. [High council](high-council/SKILL.md) uses high for all six seats. Both use a neutral reviewer scoring scale, bind each round with Git Object Identifiers (OIDs) and Secure Hash Algorithm 256-bit (SHA-256) manifests, ask what would earn 9/10 and 10/10, preserve repository commit/merge authorization, and stop after at most ten rounds.
 
-`--with-council` includes both variants. Configure them once per checkout on first use. Both reuse `_private/council.json` until you ask to configure the council again. Council defaults to medium effort for Astra and Fable and high for Sol and Opus. [High council](high-council/SKILL.md) uses high effort for all four. Both ask what would earn 9/10 and 10/10 and stop after at most ten rounds.
-
-Review-gate uses one, two or three read-only reviewers and stops after three rounds. Repository authorization rules still apply to commits and merges.
+[Review-gate](review-gate/SKILL.md) also requires T3 delegation, binds one to three read-only reviewers to an exact Git commit/prospective `mergeTree` or SHA-256 working/staged manifest, and stops after three rounds. Repository authorization rules still govern commits and merges.
 
 ## Recommended TStack imports
 
-Start with [TStack](https://github.com/t3dotgg/tstack) when looking for additional review and pull request skills. The [upstream catalog and dependency list](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414) informed these recommendations.
+Start with [TStack](https://github.com/t3dotgg/tstack) when looking for additional review and Pull Request (PR) skills. The [upstream catalog and dependency list](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414) informed these recommendations.
 
 | Import | When it helps | Also check |
 | --- | --- | --- |
 | [sol-loop](https://github.com/t3dotgg/tstack/tree/main/skills/sol-loop) | A bounded second opinion from one reviewer | Requires a separate Sol agent. |
 | [file-pr](https://github.com/t3dotgg/tstack/tree/main/skills/file-pr) | Turning a verified change into a concise, problem-first PR | Include `leaving-pr-comments` and review its public attribution rules. |
-| [babysit-pr](https://github.com/t3dotgg/tstack/tree/main/skills/babysit-pr) | Monitoring checks and review feedback on a requested PR | Include `leaving-pr-comments`. Review the bundled Python watcher and which fixes or pushes are authorized. |
+| [babysit-pr](https://github.com/t3dotgg/tstack/tree/main/skills/babysit-pr) | Monitoring checks and review feedback on a requested PR | Include `leaving-pr-comments`. Review any bundled watcher scripts/runtime requirements and which fixes or pushes are authorized. |
 
-Select individual directories from a reviewed revision. Check their scripts, dependencies, GitHub access and publishing behavior. Preserve the [MIT notice](https://github.com/t3dotgg/tstack/blob/b4260d887cf22bd26617cdf86847138577d46414/LICENSE) with copied code. Keep the project council when importing other skills. Leave automated merge flows such as `full-send` out of the default harness.
+Select individual directories from a reviewed revision. Check their scripts, runtime requirements, GitHub access and publishing behavior before adopting them, since third-party skills may introduce external tool dependencies not present in this template. Preserve the [MIT license notice](https://github.com/t3dotgg/tstack/blob/b4260d887cf22bd26617cdf86847138577d46414/LICENSE) (Massachusetts Institute of Technology, MIT) with copied code. Keep the project council when importing other skills. Leave automated merge flows such as `full-send` out of the default harness.
 
 ## Using random
 
-In this repository or a project created with `python agents/tools/start.py --with-random ../my-project`, try `$random pick two distinct entries from red, green and blue`. Clients without native discovery can read the [shared instructions](random/SKILL.md) directly. From the project root, the equivalent command is:
+In this repository or a starter project with `agents/skills/random/` copied, try `$random pick two distinct entries from red, green and blue`. On first use, if no helper exists yet under `agents/skills/random/scripts/` and `workspace/AGENTS.md` has no recorded script language, the agent asks whether you want skill scripts in a particular language—using your choice if yes, the best language already configured for your project/environment if no, or recommending a language if none is configured—then generates the helper once from the [pseudo code specification](random/SKILL.md) and reuses it on future draws. Clients without native discovery can read the shared instructions directly.
 
-```sh
-python agents/skills/random/scripts/random_select.py --items red green blue --count 2
-```
-
-For an existing project, copy `agents/skills/random/` and, for Codex discovery, `.agents/skills/random/` together at the same relative paths. The adapter points to the visible source. Check discovery in a fresh client session.
+For an existing project, copy `agents/skills/random/` and, for Codex discovery, `.agents/skills/random/` together at the same relative paths. Check discovery in a fresh client session.
 
 ## Client discovery
 
-This visible directory can hold shared capability notes and references. Ordinary Markdown here is not automatically an installed skill.
+This visible directory holds shared capability notes and skill definitions. Ordinary Markdown outside a `SKILL.md` manifest is not automatically an installed skill.
 
-Native skills use a `SKILL.md` manifest with a short name, description, task-specific instructions, and optional resources. Put discoverable skills in the chosen client's supported location, and document setup instead of assuming discovery. Current Codex repository discovery uses `.agents/skills`; see [official skill documentation](https://learn.chatgpt.com/docs/build-skills) and the dated [compatibility notes](../rules/agent-compatibility.md).
+Native skills use a `SKILL.md` manifest with a short name, description, and task-specific instructions. Put discoverable skills in the chosen client's supported location, and document setup instead of assuming discovery. Current Codex repository discovery uses `.agents/skills`; see [official skill documentation](https://learn.chatgpt.com/docs/build-skills) and the dated [compatibility notes](../rules/agent-compatibility.md).
 
-Keep all skill instructions, scripts and resources in `agents/skills/`. Each `.agents/skills/` manifest contains only the matching discovery frontmatter and a relative link to its visible source.
+Keep all canonical skill instructions in `agents/skills/`. Each `.agents/skills/` manifest contains only the matching discovery frontmatter and a relative link to its visible source.
 
 Existing workflows can remain ordinary documents. Add a native skill only when discovery and reuse improve the project. Keep credentials and private machine configuration local; review any required tool-path ignore exceptions before publishing them.

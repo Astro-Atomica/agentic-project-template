@@ -21,27 +21,27 @@ does not mean a system has been compromised.
   concern. Note the affected feature, risk, available mitigation and when to
   reassess. Keep provider implementation work outside the project.
 
-Prioritize exposed and widely shared services. Prefer TLS 1.3 where supported
+Prioritize exposed and widely shared services. Prefer Transport Layer Security (TLS) 1.3 where supported
 and verify negotiated key exchange separately. Restrict access to systems that
 cannot upgrade and monitor residual weak cryptography while migration is pending.
 
-The supplied December 2026 copy of the NSA advisory [Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
-([supplied PDF](../../docs/security/CSA_Immediate_Actions_Push_Toward_PQC.pdf), pp. 1-4)
-describes these priorities. The hosted copy could not be verified independently. Its CNSA 2.0 profile applies to national security
-systems. The monthly cadence below is project policy. See [NIST's PQC standards](https://csrc.nist.gov/projects/post-quantum-cryptography).
+The supplied December 2026 copy of the National Security Agency (NSA) advisory [Immediate Actions to Push Toward Post-Quantum](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+([supplied Portable Document Format (PDF)](../../docs/security/CSA_Immediate_Actions_Push_Toward_PQC.pdf), pp. 1-4; United States federal government public-domain advisory under 17 U.S.C. § 105)
+describes these priorities. The hosted copy could not be verified independently. Its Commercial National Security Algorithm Suite (CNSA) 2.0 profile applies to national security
+systems. The monthly cadence below is project policy. See [National Institute of Standards and Technology (NIST) PQC standards](https://csrc.nist.gov/projects/post-quantum-cryptography).
 
-Look for ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204)
-for signatures. For hybrid TLS, check peer support for X25519MLKEM768.
+Look for Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM, Federal Information Processing Standards (FIPS) 203) for key establishment and Module-Lattice-Based Digital Signature Algorithm (ML-DSA, FIPS 204)
+for signatures. For hybrid TLS, check peer support for the `X25519MLKEM768` hybrid key exchange.
 Pre-standard drafts are not interchangeable with final standards.
 
 ## Technologies to prioritize now
 
 | Priority | Where to look | What to do |
 | --- | --- | --- |
-| Fix current weaknesses promptly | HTTPS endpoints, API gateways, mail servers and older appliances accepting TLS 1.0/1.1, RC4 or MD5/SHA-1 handshake signatures | Disable obsolete options and verify supported clients still connect securely. Track incompatible devices and their replacement dates. |
-| Protect long-lived traffic now | HTTPS/TLS, SSH/SFTP, VPNs and messaging carrying sensitive records using classical-only DH or ECDH, including X25519, or older RSA key transport | An observer could retain encrypted traffic today for future decryption. Prioritize medical, financial, identity and other long-lived confidential data. Check the negotiated exchange and evaluate supported hybrid key establishment. |
-| Review retained ciphertext now | Encrypted backups, archives, email and file transfers where RSA or elliptic-curve mechanisms protect the data key | Trace how recipients recover the key. AES-256 payload encryption alone cannot protect a vulnerable wrapped key. Assess retained copies and test recovery before changing how keys are protected. |
-| Start long migrations early | RSA, ECDSA or Ed25519 signatures in firmware updates, secure boot, code signing, certificate authorities and embedded trust anchors | Identify devices that cannot update their verifier or trust store. Plan signed updates, key rotation and compatibility tests before those devices become difficult to reach. |
+| Fix current weaknesses promptly | Hypertext Transfer Protocol Secure (HTTPS) endpoints, Application Programming Interface (API) gateways, mail servers and older appliances accepting TLS 1.0/1.1, Rivest Cipher 4 (RC4) or Message-Digest Algorithm 5 (MD5) / Secure Hash Algorithm 1 (SHA-1) handshake signatures | Disable obsolete options and verify supported clients still connect securely. Track incompatible devices and their replacement dates. |
+| Protect long-lived traffic now | HTTPS/TLS, Secure Shell (SSH) / SSH File Transfer Protocol (SFTP), Virtual Private Networks (VPNs) and messaging carrying sensitive records using classical-only Diffie-Hellman (DH) or Elliptic-Curve Diffie-Hellman (ECDH), including Curve25519 (`X25519`), or older Rivest-Shamir-Adleman (RSA) key transport | An observer could retain encrypted traffic today for future decryption. Prioritize medical, financial, identity and other long-lived confidential data. Check the negotiated exchange and evaluate supported hybrid key establishment. |
+| Review retained ciphertext now | Encrypted backups, archives, email and file transfers where RSA or elliptic-curve mechanisms protect the data key | Trace how recipients recover the key. Advanced Encryption Standard 256-bit (AES-256) payload encryption alone cannot protect a vulnerable wrapped key. Assess retained copies and test recovery before changing how keys are protected. |
+| Start long migrations early | RSA, Elliptic-Curve Digital Signature Algorithm (ECDSA) or Ed25519 signatures in firmware updates, secure boot, code signing, certificate authorities and embedded trust anchors | Identify devices that cannot update their verifier or trust store. Plan signed updates, key rotation and compatibility tests before those devices become difficult to reach. |
 
 Classical public-key algorithms in the last three rows face a future quantum
 threat. Their presence alone does not demonstrate a current compromise. Check

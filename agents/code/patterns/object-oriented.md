@@ -4,7 +4,7 @@ Use this file for object-oriented rules about classes, interfaces, inheritance, 
 
 References: [Object-oriented programming](https://en.wikipedia.org/wiki/Object-oriented_programming), [Multiple inheritance](https://en.wikipedia.org/wiki/Multiple_inheritance).
 
-In software development, object-oriented design groups related state, behavior, identity, and lifecycle rules behind named boundaries. Use it when the domain has meaningful entities, services, resources, policies, or collaborators that benefit from stable interfaces. Good OO code favors clear responsibilities, composition over deep inheritance, explicit ownership, testable collaborators, and small objects that protect invariants instead of becoming broad containers for unrelated behavior.
+In software development, Object-Oriented (OO) design groups related state, behavior, identity, and lifecycle rules behind named boundaries. Use it when the domain has meaningful entities, services, resources, policies, or collaborators that benefit from stable interfaces. Good OO code favors clear responsibilities, composition over deep inheritance, explicit ownership, testable collaborators, and small objects that protect invariants instead of becoming broad containers for unrelated behavior.
 
 Multiple inheritance lets a class or object inherit from more than one parent, which can be useful when capabilities are genuinely orthogonal. Treat it carefully because it can create ambiguity, especially when two parents provide the same member or share a common ancestor. Prefer explicit conflict resolution, shallow hierarchies, and composition when behavior ownership is unclear.
 

@@ -12,7 +12,7 @@ sources; record the source and date. If neither is available, label selected
 targets as provisional rather than claiming they are popular. Do not introduce
 analytics collection merely to obtain a test matrix.
 
-Specify dimensions in CSS viewport pixels rather than physical panel resolution.
+Specify dimensions in Cascading Style Sheets (CSS) viewport pixels rather than physical panel resolution.
 Record supported width/height ranges, orientations, and browser targets. Revisit
 the matrix during significant responsive changes and release reviews as audience
 data and device usage evolve. Popular sizes set the initial test priority; they
@@ -25,9 +25,9 @@ do not replace coverage of the rest of the supported range.
 2. Build indexed arrays of eligible viewport options deterministically from the
    supported width/height ranges. Include sizes between common device presets;
    group candidates across narrow, intermediate, and wide sizes and different
-   aspect ratios. Execute an RNG program to sample indices from each group for
+   aspect ratios. Execute a Random Number Generator (RNG) program to sample indices from each group for
    bounded coverage, following the [random-selection rules](../PRINCIPLES.md#random-choices-must-use-a-program).
-   Do not ask the LLM to invent random dimensions or indices. Record the candidate
+   Do not ask the Large Language Model (LLM) to invent random dimensions or indices. Record the candidate
    arrays or generation rules, sample count, RNG implementation/seed, selected
    indices, and exact dimensions so failures can be replayed.
    Use bounded candidate arrays; do not materialize every possible width/height

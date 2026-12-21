@@ -1,8 +1,8 @@
 # Page Metadata And Share Images
 
 Use one metadata source per distinct page, including public content records and
-localized versions. Query aliases and transient UI states are not automatically
-separate pages. Canonicalize duplicate URLs and derive matching tags from the same
+localized versions. Query aliases and transient User Interface (UI) states are not automatically
+separate pages. Canonicalize duplicate Uniform Resource Locators (URLs) and derive matching tags from the same
 page data rather than copying homepage defaults.
 
 ## Titles, Descriptions, And Semantic Markup
@@ -12,8 +12,8 @@ page data rather than copying homepage defaults.
 | Browser/search | One meaningful unique `<title>` and `<meta name="description">` per distinct page |
 | Open Graph (including Facebook/Meta) | Page-specific `og:title`, `og:description`, `og:image`, `og:url`, and appropriate `og:type`; site name/locale as relevant |
 | Other targeted social platforms | Their supported card fields, such as `twitter:card`, title, description, image, and image alt text; verify current platform requirements |
-| Semantic HTML | Correct document language, meaningful main heading, logical hierarchy, and appropriate landmarks/content elements |
-| Structured data | Relevant Schema.org types describing real page content/entities; prefer JSON-LD where appropriate for Google |
+| Semantic HyperText Markup Language (HTML) | Correct document language, meaningful main heading, logical hierarchy, and appropriate landmarks/content elements |
+| Structured data | Relevant Schema.org types describing real page content/entities; prefer JavaScript Object Notation for Linked Data (JSON-LD) where appropriate for Google |
 
 Keep visible content and metadata consistent in meaning. Do not invent ratings,
 prices, authors, dates, or business details to fill a schema. Choose types for the
@@ -32,9 +32,9 @@ Give each distinct public shareable page its own representative image. Reuse a
 branded layout with page-specific artwork, content, or title treatment; a single
 generic logo card everywhere is insufficient. A social image need not be a hero.
 
-Set stable absolute HTTPS image URLs, accurate type/dimensions, and descriptive
+Set stable absolute Hypertext Transfer Protocol Secure (HTTPS) image URLs, accurate type/dimensions, and descriptive
 `og:image:alt`/applicable card fields. Export a consumer-supported format, typically
-PNG or JPEG, even if the editable source is SVG. Check target-platform crop, size,
+Portable Network Graphics (PNG) or Joint Photographic Experts Group (JPEG), even if the editable source is Scalable Vector Graphics (SVG). Check target-platform crop, size,
 and file limits, and inspect legibility at actual thumbnail sizes.
 
 ## Delivery And Scope
@@ -64,10 +64,10 @@ from leaking into indexable production sites. Preserve deliberate crawler choice
 search; keep secrets out. Put `noindex` in page metadata or `X-Robots-Tag`, not
 robots.txt, and allow crawling when a crawler needs to read that directive.
 
-Check the built/served file returns 200 and UTF-8 plain text, not app-shell HTML.
+Check the built/served file returns 200 and Unicode Transformation Format 8-bit (UTF-8) plain text, not app-shell HTML.
 Evaluate representative allowed/disallowed paths, user-agent matching, and rule
 precedence with a parser appropriate to the targeted crawlers. Verify current
-sitemap URLs and host/CDN contents after authorized deployment. A file update
+sitemap URLs and host / Content Delivery Network (CDN) contents after authorized deployment. A file update
 does not prove crawlers refreshed their cached copy.
 
 References: [creation](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt),
@@ -76,11 +76,11 @@ References: [creation](https://developers.google.com/crawling/docs/robots-txt/cr
 
 ## Generate And Maintain The Public Sitemap
 
-Sites with public indexable pages need current XML sitemaps, normally at
+Sites with public indexable pages need current Extensible Markup Language (XML) sitemaps, normally at
 `/sitemap.xml`, or an index. Prefer generation from authoritative routes/content:
 
 - **Build:** generate and deploy with the corresponding pages.
-- **Runtime/CMS:** refresh on content publication, changes, moves, and removal;
+- **Runtime / Content Management System (CMS):** refresh on content publication, changes, moves, and removal;
   define bounded cache freshness independent of code releases.
 - **Manual:** acceptable for small stable sites if page changes update the sitemap
   in the same change and release checks detect missing/stale entries.

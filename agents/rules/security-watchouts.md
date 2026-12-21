@@ -13,7 +13,7 @@ separately from application behavior and live configuration.
 - Before importing a skill, follow its discovery pointer to the actual instructions.
   Review the pinned revision, scripts, dependencies and requested permissions.
   Recheck changes on upgrade, including changes to where the pointer leads.
-- For MCP servers and other integrations, verify the endpoint, account and project.
+- For Model Context Protocol (MCP) servers and other integrations, verify the endpoint, account and project.
   Scope credentials to the required operations. Keep local services on loopback
   by default and authenticate sensitive operations even on localhost.
 - Before delegating in T3 Code, check which provider receives the task and which
@@ -29,7 +29,7 @@ separately from application behavior and live configuration.
   action, object and fields on the server for every read and write, including bulk
   operations, exports and background jobs. Deny access by default.
 - For cookie sessions, use Secure, HttpOnly and an appropriate SameSite policy.
-  Protect state changes against CSRF. Rotate session identifiers after sign-in or
+  Protect state changes against Cross-Site Request Forgery (CSRF). Rotate session identifiers after sign-in or
   privilege changes and enforce expiry and revocation server-side.
 - Keep personalized responses out of shared caches unless the cache key and
   invalidation rules enforce the same access boundaries as the application.
@@ -37,39 +37,39 @@ separately from application behavior and live configuration.
 ## Post-quantum cryptography
 
 For public-key decisions, legacy risks and monthly assessments, see the
-[PQC migration guide](post-quantum-cryptography.md). Check the [priority technologies](post-quantum-cryptography.md#technologies-to-prioritize-now) relevant to the project.
+[Post-Quantum Cryptography (PQC) migration guide](post-quantum-cryptography.md). Check the [priority technologies](post-quantum-cryptography.md#technologies-to-prioritize-now) relevant to the project.
 
 ## Transport and executable content
 
-- Verify every supported HTTP hostname redirects to its intended HTTPS host before
-  serving pages, scripts or APIs. Use fixed/allowlisted destination hosts; do not
+- Verify every supported Hypertext Transfer Protocol (HTTP) hostname redirects to its intended Hypertext Transfer Protocol Secure (HTTPS) host before
+  serving pages, scripts or Application Programming Interfaces (APIs). Use fixed/allowlisted destination hosts; do not
   reflect an untrusted Host or forwarded header into redirects.
-- Verify HSTS on HTTPS responses, including error paths where practical. Decide
+- Verify HTTP Strict Transport Security (HSTS) on HTTPS responses, including error paths where practical. Decide
   max-age, subdomain scope and preload deliberately; do not opt unrelated hosts
   into a long-lived policy. Redirects alone do not authenticate a first HTTP visit.
 - Browser scripts can be replaced on an unauthenticated HTTP connection even when
-  the application has no XSS bug. Test actual script URLs as well as the homepage.
+  the application has no Cross-Site Scripting (XSS) bug. Test actual script Uniform Resource Locators (URLs) as well as the homepage.
 - Inventory executable dependencies, dynamic imports and workers. Pin dependencies
   and inspect package advisories. Self-hosting and a clean dependency scan do not
-  prove a script safe. Add and test CSP against real provider/worker/embed needs;
+  prove a script safe. Add and test Content Security Policy (CSP) against real provider/worker/embed needs;
   report-only rollout can reveal compatibility problems. CSP is defense in depth,
   not a substitute for escaping or HTTPS.
 
 ## Inputs, injection and destinations
 
-- Trace URL/query/body/header/storage/provider data to DOM, SQL, filesystem,
+- Trace URL/query/body/header/storage/provider data to Document Object Model (DOM), Structured Query Language (SQL), filesystem,
   template, process and redirect sinks. Prefer textContent/text nodes for text,
   parameterized SQL for values and fixed allowlists for identifiers or commands.
 - Avoid input-fed eval, Function, shell command construction, dynamic includes,
   unsafe deserialization and arbitrary object merges. Check prototype-related keys
   if merging untrusted objects. TypeScript types are not runtime validation.
 - Validate types before regex/string operations. Require whole-value matches;
-  test final newline, CRLF, NUL, Unicode, arrays, objects, null and booleans. Some
+  test final newline, Carriage Return Line Feed (CRLF), null byte (NUL), Unicode, arrays, objects, null and booleans. Some
   regex end anchors accept a trailing newline. Check semantic allowlists/ranges
   after syntax checks. Wrong types should return controlled client errors.
 - Bound the bytes actually read, not only Content-Length. Reject excess input
-  before JSON parsing or expensive work. Cover chunked/missing-length bodies,
-  decompression limits, nesting, collection size, CPU time and provider responses.
+  before JavaScript Object Notation (JSON) parsing or expensive work. Cover chunked/missing-length bodies,
+  decompression limits, nesting, collection size, Central Processing Unit (CPU) time and provider responses.
 - Construct navigation and upstream URLs from fixed origins and encoded values.
   Test protocol-relative URLs, userinfo, encoded separators, backslashes, duplicate
   parameters and traversal. Validate redirects and network destinations after
@@ -78,7 +78,7 @@ For public-key decisions, legacy risks and monthly assessments, see the
 ## Adversarial APIs and stored data
 
 - Assume scripts can spoof browser signals, user agents, country claims and consent
-  assertions. Origin/CORS are browser boundaries, not authentication of scripts.
+  assertions. Origin / Cross-Origin Resource Sharing (CORS) are browser boundaries, not authentication of scripts.
   A valid signed token establishes only the facts it signs, not humanity.
 - Define uniqueness, replay and classification policies server-side. A mutable
   category must not let one identity count in several supposedly exclusive tables.
@@ -95,19 +95,20 @@ For public-key decisions, legacy risks and monthly assessments, see the
   clean existing data: plan a backed-up, idempotent, aggregate-preserving repair
   when evidence shows cleanup is needed.
 
-## CI and publication
+## Continuous Integration (CI) and publication
 
 - Treat pull request code, build scripts and downloaded artifacts as untrusted.
   Run checks with minimal token permissions and no deployment credentials.
   Keep privileged release jobs separate. Pin third-party actions to reviewed
-  commit SHAs and verify the source revision of the artifact being promoted.
+  commit Secure Hash Algorithm (SHA) identifiers and verify the source revision of the artifact being promoted.
 - Review changes to workflows, scanner rules and allowlists alongside the files
   they govern. A check supplied by the proposed change can miss its own regression.
   Confirm the required checks actually ran for the revision and event being shipped.
-- Inspect the staged diff and publication range. The [privacy scanner](../tools/privacy_preflight.py)
-  skips content containing NUL bytes or exceeding `scan.maxTextBytes` (default 1 MiB).
-  Review those files separately. Its ignore checks use working-tree rules, so
-  compare staged and unstaged ignore changes before relying on the result.
+- Inspect the staged diff and publication range against [privacy-policy.json](../privacy-policy.json)
+  and [privacy-and-publication.md](privacy-and-publication.md). Text searches (`git grep -I`) skip
+  content containing NUL bytes, and oversized blobs exceeding `scan.maxTextBytes` (default 1 MiB)
+  must be reviewed separately. Ignore checks follow working-tree rules, so compare staged and
+  unstaged `.gitignore` changes before relying on the result.
 - If a real credential is exposed, stop further distribution, alert the owner
   privately and arrange immediate revocation or rotation. Check logs, artifacts,
   history and other copies. Follow the [incident guidance](../PRINCIPLES.md#privacy-and-data-leaks)
@@ -119,8 +120,8 @@ For public-key decisions, legacy risks and monthly assessments, see the
   source directory copied recursively can carry an accidental secret into a build.
   Use explicit publication allowlists and content scans; .gitignore does not stop
   a deployment command from uploading ignored files.
-- Browser HTML/JS/CSS/JSON/images are downloadable by design. Never embed secrets
-  in client bundles, configuration or source maps. PHP and other server scripts
+- Browser HyperText Markup Language (HTML), JavaScript (JS), Cascading Style Sheets (CSS), JSON, and images are downloadable by design. Never embed secrets
+  in client bundles, configuration or source maps. PHP: Hypertext Preprocessor (PHP) and other server scripts
   must execute rather than be served as source; verify server behavior separately.
 - Keep private databases, keys, deployment tools, archives, backups and notes
   outside the document root with minimum permissions. Deny sensitive filenames
@@ -151,7 +152,7 @@ live endpoints, or transmit private payloads to third parties to test a parser.
 | Authorization | Use two test accounts in separate tenants. The owner succeeds, the other account receives no protected fields and cannot change state. Repeat for exports and cached responses. |
 | Sessions | Expired or revoked sessions and missing CSRF proof on protected writes leave state unchanged. |
 | CI | An untrusted change can run isolated checks but cannot access release credentials or publish artifacts to a trusted channel. |
-| PQC migration | Verify the negotiated key exchange and signature algorithm separately. Test supported peers and expected failure behavior when the required algorithm is unavailable. TLS 1.3 alone does not establish PQC use. |
+| PQC migration | Verify the negotiated key exchange and signature algorithm separately. Test supported peers and expected failure behavior when the required algorithm is unavailable. Transport Layer Security (TLS) 1.3 alone does not establish PQC use. |
 | HTTP/TLS | Every supported host and representative asset; redirect target, HTTPS HSTS, error response headers |
 | Request parser | Boundary size and one byte over, chunked body, malformed JSON, scalar/array/object types, duplicate parameters, newline/control characters |
 | Injection | Script/SQL/shell-like values, prototype keys, encoded traversal; no execution, unsafe destination, private-file read or error-detail leak |

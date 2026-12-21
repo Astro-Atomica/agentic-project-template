@@ -4,7 +4,7 @@ Use this file for stream-specific rules about incremental values over time, back
 
 Reference: [Effect Stream](https://effect-ts.github.io/effect/effect/Stream.ts.html).
 
-In software development, streams model values that arrive over time or too large to handle all at once. Use streams for logs, process output, file reads, network responses, UI events, telemetry, queue messages, generated content, and data pipelines. Good stream code makes ordering, termination, error behavior, backpressure, buffering, batching, and cleanup explicit.
+In software development, streams model values that arrive over time or too large to handle all at once. Use streams for logs, process output, file reads, network responses, User Interface (UI) events, telemetry, queue messages, generated content, and data pipelines. Good stream code makes ordering, termination, error behavior, backpressure, buffering, batching, and cleanup explicit.
 
 In agentic programming, streams are one of the best ways to keep the loop observable while work is still running. Agents can watch test output, dev-server logs, tool output, browser/app events, and generation progress without waiting for a final blob. Streaming surfaces should expose enough structure for agents to summarize progress, detect hangs, cancel safely, and preserve useful traces.
 

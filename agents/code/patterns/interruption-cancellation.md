@@ -1,6 +1,6 @@
 # Interruption / Cancellation Rules
 
-Use this file for interruption- and cancellation-specific rules about stopping work, cleanup, abort signals, timeouts, teardown, and cancellation-aware APIs.
+Use this file for interruption- and cancellation-specific rules about stopping work, cleanup, abort signals, timeouts, teardown, and cancellation-aware Application Programming Interfaces (APIs).
 
 References: [Effect interruption](https://effect-ts.github.io/effect/effect/Effect.ts.html), [Effect Fiber interruption](https://effect-ts.github.io/effect/effect/Fiber.ts.html).
 

@@ -18,7 +18,7 @@ readable.
 [Google Fonts' Flow and Redacted overview](https://fonts.googleblog.com/2022/01/flow-and-redacted-check-out-these-new.html)
 documents these families and links to their font pages. The
 [Flow source](https://github.com/HYPD/flow-typeface) and
-[Redacted source](https://github.com/christiannaths/redacted-font) include SIL Open
+[Redacted source](https://github.com/christiannaths/redacted-font) include Summer Institute of Linguistics (SIL) Open
 Font License terms. Check the license shipped with the selected font and retain
 required notices when distributing assets. These are examples, not dependencies
 the template installs or requires.
@@ -32,7 +32,7 @@ and restore the appropriate semantic font role. Show an explicit empty or error
 state when appropriate instead of leaving the card looking perpetually busy.
 
 Keep the initial shell lightweight. A placeholder font is a presentation technique,
-not a guarantee of faster loading; do not delay rendering to download it. CSS
+not a guarantee of faster loading; do not delay rendering to download it. Cascading Style Sheets (CSS)
 shapes are another option when the font is unavailable or would add unnecessary
 loading cost. Keep placeholder styling centralized and scoped so it cannot leak
 into real content.

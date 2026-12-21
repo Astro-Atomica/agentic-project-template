@@ -36,7 +36,7 @@ Where consent is required, gate the relevant storage/tracking before consent and
 after rejection/withdrawal. Make acceptance/rejection straightforward and allow
 preferences to be revisited. Do not relabel tracking as essential to bypass choice.
 Use current official guidance for the applicable jurisdiction, for example the
-[UK ICO's privacy/cookie guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/privacy-notices-and-cookies/cookies-and-privacy-notices-in-detail/);
+[United Kingdom (UK) Information Commissioner's Office (ICO) privacy/cookie guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/privacy-notices-and-cookies/cookies-and-privacy-notices-in-detail/);
 it does not establish requirements everywhere.
 
 ## Verification And Maintenance
@@ -60,7 +60,7 @@ that published surface. Prototype placeholder approval does not authorize releas
 
 Confirm intended public use through the user or an authoritative source with
 established ownership; record the evidence. Plausible formatting, a working
-domain, or HTTP success alone does not prove ownership. Judge intent by provenance:
+domain, or Hypertext Transfer Protocol (HTTP) success alone does not prove ownership. Judge intent by provenance:
 a 555 number may be intentional fiction, while an invented 1-800 number may be
 an accidental placeholder or someone else's contact. Neither prefix proves validity.
 

@@ -1,47 +1,55 @@
 # Project
 
-Describe the project goal here. Keep source under `workspace/` and record setup, commands and the first acceptance check in [workspace instructions](workspace/AGENTS.md). Point coding clients to [AGENTS.md](AGENTS.md).
+Describe the project goal here. Keep source under `workspace/` and record setup, commands and the first acceptance check in [workspace instructions](workspace/AGENTS.md). Point coding clients to [AGENTS.md](AGENTS.md) (for Claude Code setups that use an explicit import file, add a one-line `CLAUDE.md` containing `@AGENTS.md`; when optional skills are installed under `agents/skills/`, matching `.agents/skills/` adapters support Codex discovery while other clients can read the skill files directly).
 
 Keep unpublished plans and priorities in the ignored `_roadmap/` folder. Recreate it locally after cloning. Git ignores do not protect against backups or file sharing.
 
 ## Before the first commit
 
-Use Git and Python 3.10+ from the project root. Substitute `python3` or `py -3` if needed. Initialize Git with `git init -b main` if needed.
+Use Git 2.28+ from the project root (`Git 2.38+` if using `git merge-tree --write-tree` in `review-gate`). No pre-bundled language runtimes, shell scripts, or package dependencies are required. Initialize Git with `git init -b main` if needed.
 
 1. Check `git config user.name` and `git config user.email` privately. Set approved repository-local values with `git config --local` as needed.
-2. Review [the policy](agents/privacy-policy.json). Replace the broad author name pattern and example addresses with approved public identities. GitHub noreply addresses work by default. Keep private detection rules in ignored `_private/privacy-policy.local.json`. Review ignore rules for your stack and choose a license before publishing.
-3. Ask your agent to read both instruction files, record and run the first acceptance check in workspace instructions, and report any gaps.
+2. Review [the policy](agents/privacy-policy.json). Remove any upstream maintainer address and example addresses, leaving only approved public identities (GitHub noreply addresses work by default). Keep private detection rules in ignored `_private/privacy-policy.local.json`. If you copied only the five-file starter without the full `agents/` reference library, remove the `## Template maintenance` section at the bottom of `AGENTS.md`. Review `.gitignore` and artifact rules for your stack (root `/build/`, `/out/`, `/target/`, `/bin/` and `/vendor/` stay root-anchored by default so nested source directories under `workspace/` are not hidden; add `workspace/` build-output ignores for compiled stacks) and choose a license before publishing.
+3. Ask your agent to read both instruction files, record the project's stack (and any preferred language for local helper/skill scripts) plus the first acceptance check in workspace instructions, run that check, and report any gaps.
 
 ## Monthly crypto review
 
 Use one approved private tracker across clones when available. Name it in workspace instructions without exposing credentials. Otherwise create ignored `_code_review/crypto-risk.md` locally. Check for a dated `complete` entry this month before repeating work. If access fails, report `pending`. Reassess new exposures or deprecations promptly even after a completed review. Schedule unattended reviews separately.
 
-1. Inventory relevant dependencies, protocols, certificates, key exchange, key wrapping and signatures. On repeat reviews check changes and open findings. Separate current weaknesses (obsolete TLS or SHA-1 signatures) from future quantum exposure (RSA or ECC protecting long-lived data or trust).
+1. Inventory relevant dependencies, protocols, certificates, key exchange, key wrapping and signatures. On repeat reviews check changes and open findings. Separate current weaknesses (obsolete Transport Layer Security (TLS) or Secure Hash Algorithm 1 (SHA-1) signatures) from future quantum exposure (Rivest-Shamir-Adleman (RSA) or Elliptic-Curve Cryptography (ECC) protecting long-lived data or trust).
 2. Record date, revision, status (`complete` or `pending`), scope, evidence, impact, severity and unknowns. For each risk track migration debt, owner, action, target and next review. Try compatible library upgrades first. Track provider gaps without rebuilding external services. Mark incomplete checks pending.
 3. For an empty project, one dated entry with revision (`uncommitted` before the first commit), `complete`, "no crypto decisions yet" and next review suffices. Record scoped no-findings results and the next review date. For a static site with managed TLS, document provider evidence or uncertainty and stop there. Avoid adding unnecessary cryptography. Never record secrets.
 
-For public-key decisions, look for standardized ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures. Pre-standard drafts do not qualify.
+For public-key decisions, look for standardized Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM, Federal Information Processing Standards (FIPS) 203) for key establishment and Module-Lattice-Based Digital Signature Algorithm (ML-DSA, FIPS 204) for signatures. Pre-standard drafts do not qualify.
 
 ## First security checks
 
-- For accounts, use maintained authentication, password hashing, sessions and CSRF protections. Test owner access and cross-account denial.
+- For accounts, use maintained authentication, password hashing, sessions and Cross-Site Request Forgery (CSRF) protections. Test owner access and cross-account denial.
 - Before deployment, inspect the actual release for credentials, private files and unintended source exposure. Git ignores cannot filter an upload.
 
 ## Publication checks
 
-Run the checks below individually. Resolve blockers, review warnings and inspect the staged files. Stage only intended paths.
+Run the Git checks below before committing. Resolve blockers, review warnings and stage only intended paths (include `agents/skills/` and `.agents/skills/` if you copied optional starter skills):
 
-```sh
-python agents/tools/privacy_preflight.py working
-git add .gitignore AGENTS.md README.md workspace/AGENTS.md agents/privacy-policy.json agents/tools/privacy_preflight.py
-git diff --cached
-python agents/tools/privacy_preflight.py staged
+```text
+git status --short --ignored
+git config user.name
+git config user.email
+git add .gitignore AGENTS.md README.md workspace/AGENTS.md agents/privacy-policy.json
+git diff --cached --name-status
+git diff --cached --check
+git grep --cached -I -l -E "BEGIN [A-Z0-9 ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}"
 ```
 
-After committing, run `python agents/tools/privacy_preflight.py push --all-head` before the first push to an empty remote. For an existing target, fetch first and specify the comparison base with `--upstream origin/main` or the appropriate ref. Check the destination before sharing.
+Note: `git grep -l` lists only matching filenames (never secret values) and exits `1` when zero matches are found (clean) and `0` when a potential secret matches. Never echo matched secrets into logs or chat. Verify that staged emails, local paths and file names conform to `agents/privacy-policy.json` (and `_private/privacy-policy.local.json` if present), and manually inspect binary files (which `git grep -I` skips) or files over 1 MiB. If you want an automated local preflight helper or Git hooks generated for your project, ask your agent—it will confirm your preferred language first rather than adding unrequested shell or Python scripts.
 
-Optional `python agents/tools/privacy_preflight.py install-hooks` installs commit and push checks for branches and tags pointing to commits. Fetch complete history first. Reinstall after hook updates.
+Before pushing, fetch the destination and audit outgoing commit identities, commit messages, changed paths (including merges via `-c`), and secret patterns against `origin/main` (or audit `HEAD` completely before pushing to an empty remote):
 
-For reviewed public assets, list exact repository-relative paths in `artifacts.allowedPaths`. Content checks still apply. For public emails, narrowly update `identity.allowedEmailPatterns`. Replace private paths with portable examples. For a confirmed false positive, constrain an allowed placeholder to the exact file and an anchored synthetic value in `secrets.allowedPlaceholderSecrets`. Never exempt a real credential.
+```text
+git log --format="%h %an <%ae> | %cn <%ce>%n%B" origin/main..HEAD
+git log -c --name-status --format="commit %h" origin/main..HEAD
+git diff --check origin/main..HEAD
+git log -G"BEGIN [A-Z0-9 ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,}" --stat origin/main..HEAD
+```
 
-A clean scan cannot rule out secrets. Manually review files flagged for NUL bytes or size (over 1 MiB by default). Ignoring a file leaves tracked copies and history intact. Verify application behavior separately.
+For reviewed public assets, list exact repository-relative paths in `artifacts.allowedPaths`. Content checks still apply. For public emails, narrowly update `identity.allowedEmailPatterns`. Replace private paths with portable examples. For a confirmed false positive, constrain an allowed placeholder to the exact file and an anchored synthetic value in `secrets.allowedPlaceholderSecrets`. Never exempt a real credential. Ignoring a file leaves tracked copies and history intact. Verify application behavior separately.

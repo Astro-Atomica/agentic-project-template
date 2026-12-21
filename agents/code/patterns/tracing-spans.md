@@ -1,10 +1,10 @@
 # Tracing / Spans Rules
 
-Use this file for tracing- and span-specific rules about operation names, parent-child work, timing, attributes, correlation IDs, diagnostics, and observability.
+Use this file for tracing- and span-specific rules about operation names, parent-child work, timing, attributes, correlation Identifiers (IDs), diagnostics, and observability.
 
 References: [Effect tracing](https://effect-ts.github.io/effect/effect/Effect.ts.html), [Effect Stream tracing](https://effect-ts.github.io/effect/effect/Stream.ts.html), [Effect Tracer](https://effect-ts.github.io/effect/opentelemetry/Tracer.ts.html).
 
-In software development, tracing records named operations as spans with timing, parent-child relationships, attributes, and outcomes. Use tracing when a workflow crosses APIs, queues, subprocesses, streams, background jobs, user actions, or external services. Good tracing names work semantically, preserves correlation across boundaries, avoids secrets in attributes, and makes slow or failed paths easy to find.
+In software development, tracing records named operations as spans with timing, parent-child relationships, attributes, and outcomes. Use tracing when a workflow crosses Application Programming Interfaces (APIs), queues, subprocesses, streams, background jobs, user actions, or external services. Good tracing names work semantically, preserves correlation across boundaries, avoids secrets in attributes, and makes slow or failed paths easy to find.
 
 In agentic programming, traces give agents direct evidence about what happened during a run. A trace can show which tool call, build step, server request, stream stage, or retry consumed time and where failure started. Agents should add spans around important workflow boundaries when logs alone are too flat, and should treat missing observability for complex workflows as technical debt.
 

@@ -16,15 +16,11 @@ Do not maintain parallel instruction files for individual tools. Platform-specif
 
 The root should contain entrypoints and repo-level infrastructure:
 
-- `README.md`
-- `AGENTS.md`
-- `.gitignore`
-- `.editorconfig`
-- `.github/`
-- `agents/`
-- `docs/`
-- `templates/`
-- `workspace/`
+- `README.md`, `CONTRIBUTING.md`, and `LICENSE`
+- `AGENTS.md` (plus the single-line `CLAUDE.md` `@AGENTS.md` import shim)
+- `.gitignore` and `.editorconfig`
+- `.github/` and `.agents/` (tool-required GitHub automation and Codex skill discovery adapters)
+- `agents/`, `docs/`, `templates/`, and `workspace/`
 
 Avoid adding new top-level folders unless they represent a durable repo-level concept.
 
@@ -37,14 +33,16 @@ These guidelines apply to human-facing document directories, not source-code org
 - When only 2 files share a prefix, keep them together and use the prefix; do not create a directory just for two files.
 - If a Markdown file grows past 500 lines, split it at `##` sections into topic files and leave a `README.md` or index behind.
 - Prefer concise path names because path length limits still matter.
+- Define acronyms on first use in each document, such as `Random Number Generator (RNG)`.
 - No strict limits; use judgment.
 
 ## Managed Folders
 
 Managed folders are tracked by Git and form the public project surface:
 
-- `.github/` - GitHub automation and templates.
-- `agents/` - visible agent harness guidance.
+- `.agents/` - thin discovery adapters pointing to `agents/skills/`.
+- `.github/` - GitHub automation, ownership rules, and templates.
+- `agents/` - visible agent harness guidance, rules, workflows, and skills.
 - `docs/` - durable human documentation.
 - `templates/` - reusable profile and scaffold material.
 - `workspace/` - default active project surface.
@@ -67,7 +65,7 @@ Private local folders are ignored by Git and should not appear on GitHub:
 
 By default, version builds and documentation releases by date and build number. Use `YYYY-MM-DD · Build N` for visible labels and `YYYY-MM-DD-build-N` for filenames, tags, and release identifiers; for example, `2026-10-05 · Build 1` and `2026-10-05-build-1`.
 
-- Use the build or documentation release date, with a consistent project timezone (UTC unless the project specifies another).
+- Use the build or documentation release date, with a consistent project timezone (Coordinated Universal Time (UTC) unless the project specifies another).
 - Start each independently released project or document at Build 1 and increment its build number for each subsequent release. Do not reset the counter when the date changes or reuse a released identifier.
 - Documentation shipped with a software build uses that build's date and number. Independently released documentation maintains its own counter.
 - Keep the identifier consistent across visible version labels, release notes, and artifact metadata. Record the source commit and validation status in release notes when applicable.
