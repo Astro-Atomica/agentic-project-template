@@ -15,13 +15,14 @@ Requires T3 Code orchestration (`orchestrator_capabilities` and `delegate_task`)
 Both presets share `_private/council.json` (in a linked `git worktree` where `_private/` is absent, read and save `_private/council.json` in the repository's main worktree).
 
 1. Call `orchestrator_capabilities` once per thread.
-2. **First use or configuration request:** display provider availability, the proposed six-seat roster, and both presets (standard below; [high council](../high-council/SKILL.md) for high). Wait for user confirmation, save `_private/council.json` with no credentials (keeping families on `"latest"` unless pinned), and stop if configuration-only.
+2. **First use or configuration request:** display provider availability, the proposed five-seat roster, and both presets (standard below; [high council](../high-council/SKILL.md) for high). Wait for user confirmation, save `_private/council.json` with no credentials (keeping families on `"latest"` unless pinned), and stop if configuration-only.
 3. **Sanitize capabilities before persisting:** never write raw `orchestrator_capabilities` output containing session metadata or free-form provider Uniform Resource Locators (URLs) / tokens to shared review files. If recording capabilities under `_code_review/council/caps.json`, keep only `providers[].{providerInstanceId, driverKind, canRunChildTask, canRunCrossProviderChildTask, constraints, models[].{id, options[].{id, values, default}}}` and normalize any non-empty `constraints` entry to `"provider-constrained"`.
 4. **Deterministic seat resolution and `pausedUntil`:**
    - `_private/council.json` requires `"roster"` (`1`–`8` unique seats, each with `"family"`, `"model"`, `"providerInstanceId"`, `"driverKind"`, and `"options"` maps for `"council"` and `"high-council"`).
    - Verify each active seat's provider has `canRunChildTask: true`, empty `constraints`, and (when the seat's `providerInstanceId` differs from the coordinator's provider) explicit `canRunCrossProviderChildTask: true` on both providers.
    - When `"model"` is `"latest"`, match `models[].id` containing `"family"` as a whole case-insensitive `[a-z0-9]+` token, excluding smaller sub-tier or orchestrator tokens (`mini`, `nano`, `lite`, `micro`, `small`, `flash`, `haiku`, `fast`, `instant`, `orchestrator`) unless `"family"` explicitly names them. Pick the highest numeric version, preferring stable releases over prereleases (`rc`, `beta`, `preview`, `alpha`, `exp`, `dev`) and rolling aliases over `YYYYMMDD` date pins. Verify every configured option key and value is supported by the resolved model.
    - While an optional International Organization for Standardization (ISO) 8601 `"pausedUntil"` timestamp (with timezone) is in the future, temporarily skip that paused seat, log it in the ledger, and apply the gate across active seats (minimum 2 active seats for multi-seat rosters, 1 for a 1-seat roster). Stop on any ambiguity, tie, or unavailable seat without guessing or substituting reviewers.
+   - Exclude Fable from both rosters and substitutions.
 
 ```json
 {
@@ -42,9 +43,8 @@ Both presets share `_private/council.json` (in a linked `git worktree` where `_p
 | 1 | opus | claudeAgent | claudeAgent | claude-opus-5-5 | `{"effort":"high"}` |
 | 2 | astra | codex | codex | gpt-6.3-astra | `{"reasoningEffort":"medium"}` |
 | 3 | sol | codex | codex | gpt-6.2-sol | `{"reasoningEffort":"high"}` |
-| 4 | fable | claudeAgent | claudeAgent | claude-fable-5-2 | `{"effort":"medium"}` |
-| 5 | neon | antigravity | antigravity | gemini-4-neon | `{"thought_level":"medium"}` |
-| 6 | carbon | antigravity | antigravity | gemini-4-carbon | `{"thought_level":"medium"}` |
+| 4 | neon | antigravity | antigravity | gemini-4-neon | `{"thought_level":"medium"}` |
+| 5 | carbon | antigravity | antigravity | gemini-4-carbon | `{"thought_level":"medium"}` |
 
 ## 2. Access, privacy and authorization
 
