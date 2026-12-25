@@ -1,6 +1,6 @@
 # Project
 
-Describe the project goal here. Keep source under `workspace/` and record setup, commands and the first acceptance check in [workspace instructions](workspace/AGENTS.md). Point coding clients to [AGENTS.md](AGENTS.md) (for Claude Code setups that use an explicit import file, add a one-line `CLAUDE.md` containing `@AGENTS.md`; when optional skills are installed under `agents/skills/`, matching `.agents/skills/` adapters support Codex discovery while other clients can read the skill files directly).
+Describe the project goal here. Keep source under `workspace/` and record setup, commands and the first acceptance check in [workspace instructions](workspace/AGENTS.md). Point coding clients to [AGENTS.md](AGENTS.md) (for Claude Code setups that use an explicit import file, add a one-line `CLAUDE.md` containing `@AGENTS.md`; the [default VM and Docker skill](agents/skills/lean-environments/SKILL.md) and any optional skills use matching `.agents/skills/` adapters for Codex discovery while other clients can read the skill files directly).
 
 Keep unpublished plans and priorities in the ignored `_roadmap/` folder. Recreate it locally after cloning. Git ignores do not protect against backups or file sharing.
 
@@ -9,7 +9,7 @@ Keep unpublished plans and priorities in the ignored `_roadmap/` folder. Recreat
 Use Git 2.28+ from the project root (`Git 2.38+` if using `git merge-tree --write-tree` in `review-gate`). No pre-bundled language runtimes, shell scripts, or package dependencies are required. Initialize Git with `git init -b main` if needed.
 
 1. Check `git config user.name` and `git config user.email` privately. Set approved repository-local values with `git config --local` as needed.
-2. Review [the policy](agents/privacy-policy.json). Remove any upstream maintainer address and example addresses, leaving only approved public identities (GitHub noreply addresses work by default). Keep private detection rules in ignored `_private/privacy-policy.local.json`. If you copied only the five-file starter without the full `agents/` reference library, remove the `## Template maintenance` section at the bottom of `AGENTS.md`. Review `.gitignore` and artifact rules for your stack (root `/build/`, `/out/`, `/target/`, `/bin/` and `/vendor/` stay root-anchored by default so nested source directories under `workspace/` are not hidden; add `workspace/` build-output ignores for compiled stacks) and choose a license before publishing.
+2. Review [the policy](agents/privacy-policy.json). Remove any upstream maintainer address and example addresses, leaving only approved public identities (GitHub noreply addresses work by default). Keep private detection rules in ignored `_private/privacy-policy.local.json`. If you copied only the seven-file starter without the full `agents/` reference library, remove the `## Template maintenance` section at the bottom of `AGENTS.md`. Review `.gitignore` and artifact rules for your stack (root `/build/`, `/out/`, `/target/`, `/bin/` and `/vendor/` stay root-anchored by default so nested source directories under `workspace/` are not hidden; add `workspace/` build-output ignores for compiled stacks) and choose a license before publishing.
 3. Ask your agent to read both instruction files, record the project's stack (and any preferred language for local helper/skill scripts) plus the first acceptance check in workspace instructions, run that check, and report any gaps.
 
 ## Monthly crypto review
@@ -29,7 +29,7 @@ For public-key decisions, look for standardized Module-Lattice-Based Key-Encapsu
 
 ## Publication checks
 
-Run the Git checks below before committing. Resolve blockers, review warnings and stage only intended paths (include `agents/skills/` and `.agents/skills/` if you copied optional starter skills):
+Run the Git checks below before committing. Resolve blockers, review warnings and stage only intended paths (include `agents/skills/` and `.agents/skills/` for the default VM and Docker skill):
 
 ```text
 git status --short --ignored

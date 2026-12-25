@@ -8,6 +8,8 @@ Read [workspace instructions](workspace/AGENTS.md) for commands and constraints.
 2. Reproduce bugs and add regression coverage where practical. Run relevant checks. Observe User Interface (UI) changes in the running app. Flag missing tools early.
 3. Report changes, checks and gaps. Distinguish local results from deployment. Commit, push or deploy only with authorization.
 
+For any virtual machine or container work, including Docker, read and apply [lean environments](agents/skills/lean-environments/SKILL.md) by default. Match the requested scope, including read-only inspections.
+
 Draw random choices programmatically from fixed options. Use the `random` skill when available. Report unavailable execution. Never invent results.
 
 Before creating or running local helper or skill scripts on the machine (when not already recorded in [workspace instructions](workspace/AGENTS.md)), ask whether the user wants scripts in a particular language: if yes, use their choice; if no, choose the best language already configured for the project and environment without adding unrelated runtimes; if no suitable language is configured, recommend one and wait for approval.

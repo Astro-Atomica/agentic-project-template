@@ -10,7 +10,7 @@ This is a full-library routing checklist: linked documents under `agents/DESIGN.
 `agents/design/`, and `agents/workflows/analytics.md` (plus their transitive links
 into `agents/PRINCIPLES.md`, `agents/rules/`, and `agents/skills/random/`) own the
 detailed requirements. Adopt it from a full-template checkout or fork rather than
-the minimal five-file starter.
+the minimal seven-file starter.
 For a focused edit, read and verify affected areas only. Review the full list
 after the initial prototype and before release; do not implement the whole list
 as a side effect of an unrelated task.

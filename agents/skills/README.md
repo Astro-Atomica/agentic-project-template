@@ -6,11 +6,12 @@ Keep a rule in Markdown if the agent must follow it even when skill discovery fa
 
 | Task | Preferred home | Reason |
 | --- | --- | --- |
+| VM and container work | [Lean environments](lean-environments/SKILL.md) | Included by default for Linux, Windows, Docker and other container work. |
 | Random selection | One directive plus the [random skill](random/SKILL.md) | Every draw needs a real OS Random Number Generator (RNG); only draws need the sampling, weighting and replay rules. |
 | Council | [Council skill](council/SKILL.md) | Explicit requests trigger independent cross-model scores and refinement. |
 | Pre-merge review | [Review gate](review-gate/SKILL.md) | Every selected reviewer must pass the bound Git revision or manifest. |
 | Publication and privacy | Root directive, [`privacy-policy.json`](../privacy-policy.json), and Git checks | The gate applies before every commit and push without external runtimes. |
-| Project setup | Five-file copy steps in [`README.md`](../../README.md#start-a-project) and [startup checklist](../workflows/startup.md) | Direct file copies need zero language runtimes and stay transparent. |
+| Project setup | Seven-file copy steps in [`README.md`](../../README.md#start-a-project) and [startup checklist](../workflows/startup.md) | Direct file copies need zero language runtimes and stay transparent. |
 | Private roadmap | Root directive and local files | Location, visibility and when to consult plans are standing rules. |
 | Verification | Root directive and workspace acceptance check | The project owns its commands and expected results. |
 | Web readiness | [Web readiness skill](web-readiness/SKILL.md) (full library) | Check affected web features or run the full prototype/release checklist when `agents/design/` and `agents/workflows/` are present. |
@@ -19,7 +20,7 @@ Keep a rule in Markdown if the agent must follow it even when skill discovery fa
 
 ## Starter skills vs full-library skills
 
-Starter skills (`random`, `council` + `high-council`, and `review-gate`) ship in this template as pure Markdown with zero pre-bundled scripts, keeping single-language repositories (such as Rust, Swift, Go, or C#) free of unrelated runtimes. Where a skill defines local executable logic, the template uses concise, labeled **pseudo code** rather than concrete code: concrete template code is overly authoritative and anchors agents to dated idioms, whereas pseudo code forces first-use generation suited to the chosen language and current agent/ecosystem knowledge so greenfield projects never inherit stale habits. Once a project is started, real code and generated helper scripts aligned with the project's goals and chosen stack are first-class project assets.
+Starter skills (`lean-environments`, `random`, `council` + `high-council`, and `review-gate`) ship in this template as pure Markdown with zero pre-bundled scripts, keeping single-language repositories (such as Rust, Swift, Go, or C#) free of unrelated runtimes. Where a skill defines local executable logic, the template uses concise, labeled **pseudo code** rather than concrete code: concrete template code is overly authoritative and anchors agents to dated idioms, whereas pseudo code forces first-use generation suited to the chosen language and current agent/ecosystem knowledge so greenfield projects never inherit stale habits. Once a project is started, real code and generated helper scripts aligned with the project's goals and chosen stack are first-class project assets.
 
 Whenever a skill or task needs local helper code to run on the machine and `workspace/AGENTS.md` does not yet specify a language, the agent asks first whether the user wants scripts in a particular language:
 
@@ -27,7 +28,7 @@ Whenever a skill or task needs local helper code to run on the machine and `work
 - **No:** pick the best language already configured in the project or environment without adding unrelated runtimes.
 - **No suitable language configured:** recommend a fitting language and wait for confirmation.
 
-Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths to add any starter skill to a minimal five-file starter project (copy `high-council` alongside `council`). Each `.agents/skills/<name>/SKILL.md` adapter points to `agents/skills/<name>/SKILL.md` with identical frontmatter. Check which source the client loads if a personal installation has the same name.
+Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths to add any starter skill to a minimal seven-file starter project (copy `high-council` alongside `council`). Each `.agents/skills/<name>/SKILL.md` adapter points to `agents/skills/<name>/SKILL.md` with identical frontmatter. Check which source the client loads if a personal installation has the same name.
 
 [Web readiness](web-readiness/SKILL.md) routes across [`agents/DESIGN.md`](../DESIGN.md), [`agents/design/`](../design), and [`agents/workflows/analytics.md`](../workflows/analytics.md). Because those guides transitively reference [`agents/PRINCIPLES.md`](../PRINCIPLES.md), [`agents/rules/`](../rules), and [`agents/skills/random/`](random/SKILL.md), `web-readiness` is a **full-library skill**; adopt it via a full template clone or fork.
 
