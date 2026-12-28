@@ -43,9 +43,9 @@ Audit working, staged and outgoing commit ranges against [agents/privacy-policy.
 
 ## Optional references
 
-Add [council](agents/skills/council/SKILL.md) (with [high-council](agents/skills/high-council/SKILL.md)) for explicitly requested multi-model refinement, [review-gate](agents/skills/review-gate/SKILL.md) for read-only pre-merge review, or [random](agents/skills/random/SKILL.md) for unbiased programmatic draws, weighted samples, shuffles and dice.
+Add [council](agents/skills/council/SKILL.md) (with [high-council](agents/skills/high-council/SKILL.md)) for explicitly requested multi-model refinement, [review-gate](agents/skills/review-gate/SKILL.md) for read-only pre-merge review, [checkpoint](agents/skills/checkpoint/SKILL.md), [platform-sync](agents/skills/platform-sync/SKILL.md) and [pr-review](agents/skills/pr-review/SKILL.md) for [multi-platform work](agents/skills/README.md#multi-platform-skills), or [random](agents/skills/random/SKILL.md) for unbiased programmatic draws, weighted samples, shuffles and dice.
 
-Each starter skill is pure Markdown with zero pre-bundled scripts. To include an additional skill in a starter project, copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths (copy `high-council` alongside `council`). Both `council` and `review-gate` use T3 delegation; check the roster against the providers available in your project. The [skill guide](agents/skills/README.md) explains which behaviors belong in instructions and skills.
+Each starter skill is pure Markdown with zero pre-bundled scripts. To include an additional skill in a starter project, copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths (copy `high-council` alongside `council`, and the three multi-platform skills together with `council`, `high-council` and `review-gate`). `council`, `review-gate` and `checkpoint` use T3 delegation; check the roster against the providers available in your project. The [skill guide](agents/skills/README.md) explains which behaviors belong in instructions and skills.
 
 We recommend [TStack](https://github.com/t3dotgg/tstack) for additional skills. See [recommended imports and their dependencies](agents/skills/README.md#recommended-tstack-imports) before selecting any.
 

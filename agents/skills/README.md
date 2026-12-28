@@ -10,6 +10,9 @@ Keep a rule in Markdown if the agent must follow it even when skill discovery fa
 | Random selection | One directive plus the [random skill](random/SKILL.md) | Every draw needs a real OS Random Number Generator (RNG); only draws need the sampling, weighting and replay rules. |
 | Council | [Council skill](council/SKILL.md) | Explicit requests trigger independent cross-model scores and refinement. |
 | Pre-merge review | [Review gate](review-gate/SKILL.md) | Every selected reviewer must pass the bound Git revision or manifest. |
+| Checkpoints | [Checkpoint](checkpoint/SKILL.md) | The user calls one. The lead platform must pass its tests and a council before other platforms build on it. |
+| Platform parity | [Platform sync](platform-sync/SKILL.md) | Each following platform gets the same brief: reach parity with the checkpoint and submit a Pull Request (PR). |
+| Open PRs | [PR review](pr-review/SKILL.md) | Triage submitted PRs and propose work chunks. The user picks which to start. |
 | Publication and privacy | Root directive, [`privacy-policy.json`](../privacy-policy.json), and Git checks | The gate applies before every commit and push without external runtimes. |
 | Project setup | Seven-file copy steps in [`README.md`](../../README.md#start-a-project) and [startup checklist](../workflows/startup.md) | Direct file copies need zero language runtimes and stay transparent. |
 | Private roadmap | Root directive and local files | Location, visibility and when to consult plans are standing rules. |
@@ -20,7 +23,7 @@ Keep a rule in Markdown if the agent must follow it even when skill discovery fa
 
 ## Starter skills vs full-library skills
 
-Starter skills (`lean-environments`, `random`, `council` + `high-council`, and `review-gate`) ship in this template as pure Markdown with zero pre-bundled scripts, keeping single-language repositories (such as Rust, Swift, Go, or C#) free of unrelated runtimes. Where a skill defines local executable logic, the template uses concise, labeled **pseudo code** rather than concrete code: concrete template code is overly authoritative and anchors agents to dated idioms, whereas pseudo code forces first-use generation suited to the chosen language and current agent/ecosystem knowledge so greenfield projects never inherit stale habits. Once a project is started, real code and generated helper scripts aligned with the project's goals and chosen stack are first-class project assets.
+Starter skills (`lean-environments`, `random`, `council` + `high-council`, `review-gate`, `checkpoint`, `platform-sync` and `pr-review`) ship in this template as pure Markdown with zero pre-bundled scripts, keeping single-language repositories (such as Rust, Swift, Go, or C#) free of unrelated runtimes. Where a skill defines local executable logic, the template uses concise, labeled **pseudo code** rather than concrete code: concrete template code is overly authoritative and anchors agents to dated idioms, whereas pseudo code forces first-use generation suited to the chosen language and current agent/ecosystem knowledge so greenfield projects never inherit stale habits. Once a project is started, real code and generated helper scripts aligned with the project's goals and chosen stack are first-class project assets.
 
 Whenever a skill or task needs local helper code to run on the machine and `workspace/AGENTS.md` does not yet specify a language, the agent asks first whether the user wants scripts in a particular language:
 
@@ -28,7 +31,7 @@ Whenever a skill or task needs local helper code to run on the machine and `work
 - **No:** pick the best language already configured in the project or environment without adding unrelated runtimes.
 - **No suitable language configured:** recommend a fitting language and wait for confirmation.
 
-Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths to add any starter skill to a minimal seven-file starter project (copy `high-council` alongside `council`). Each `.agents/skills/<name>/SKILL.md` adapter points to `agents/skills/<name>/SKILL.md` with identical frontmatter. Check which source the client loads if a personal installation has the same name.
+Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery adapter at the same relative paths to add any starter skill to a minimal seven-file starter project (copy `high-council` alongside `council`; copy `checkpoint`, `platform-sync` and `pr-review` together with `council`, `high-council` and `review-gate`). Each `.agents/skills/<name>/SKILL.md` adapter points to `agents/skills/<name>/SKILL.md` with identical frontmatter. Check which source the client loads if a personal installation has the same name.
 
 [Web readiness](web-readiness/SKILL.md) routes across [`agents/DESIGN.md`](../DESIGN.md), [`agents/design/`](../design), and [`agents/workflows/analytics.md`](../workflows/analytics.md). Because those guides transitively reference [`agents/PRINCIPLES.md`](../PRINCIPLES.md), [`agents/rules/`](../rules), and [`agents/skills/random/`](random/SKILL.md), `web-readiness` is a **full-library skill**; adopt it via a full template clone or fork.
 
@@ -37,6 +40,16 @@ Copy `agents/skills/<name>/` and its matching `.agents/skills/<name>/` discovery
 `council` and `high-council` both require T3 delegation (`orchestrator_capabilities` and `delegate_task`), configure once per checkout on first use, and reuse `_private/council.json` until you ask to reconfigure. Council defaults to medium effort or thought level for Astra, Neon and Carbon and high for Sol and Opus. [High council](high-council/SKILL.md) uses high for all five seats. Both use a neutral reviewer scoring scale, bind each round with Git Object Identifiers (OIDs) and Secure Hash Algorithm 256-bit (SHA-256) manifests, ask what would earn 9/10 and 10/10, preserve repository commit/merge authorization, and stop after at most ten rounds.
 
 [Review-gate](review-gate/SKILL.md) also requires T3 delegation, binds one to three read-only reviewers to an exact Git commit/prospective `mergeTree` or SHA-256 working/staged manifest, and stops after three rounds. Repository authorization rules still govern commits and merges.
+
+## Multi-platform skills
+
+Three skills form one loop for products with a lead platform and followers:
+
+1. [Checkpoint](checkpoint/SKILL.md) tests the lead, runs the council, tags the version that passed, then starts a platform sync.
+2. [Platform sync](platform-sync/SKILL.md) tells each follower to reach parity and submit a PR. Followers can ask for a change in the lead at any time with an issue or PR.
+3. [PR review](pr-review/SKILL.md) triages the submitted PRs and proposes chunks of work. Merged PRs are reviewed by the council at the next checkpoint.
+
+The user starts each one, except that a checkpoint starts its own platform sync. A checkpoint needs T3 delegation because the council does.
 
 ## Recommended TStack imports
 
