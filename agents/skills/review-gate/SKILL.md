@@ -52,7 +52,7 @@ Bind the exact ship target before launching reviewers:
 Include all four sections in every reviewer brief (never paste partial snippets instead of real files and diffs):
 1. **Goal and acceptance criteria.**
 2. **Where and ship-target binding:** worktree path, `SNAPSHOT`, `baseRef` / `baseCommit`, `HEAD` (or `"unborn"`), `tree` / `mergeTree`, `git diff --stat`, and (for `"shared"` reviews) `_code_review/review-gate/review.patch` + `_code_review/review-gate/manifest.sha256` (including all untracked public files).
-3. **Verification:** every command run, exit code, tested layer, and unverified gaps.
+3. **Verification:** every command run, exit code, tested layer, and unverified gaps. For a visible change in a product with more than one platform, add the [native look gate](../platform-sync/SKILL.md#native-look-gate) screenshots. A missing screenshot or a leaked pattern is a blocking defect.
 4. **Author's risk check:** edge cases, sibling callers, packaged/generated outputs, and doc-to-code claims.
 
 ## 4. Convene, verify and loop (max 3 rounds)

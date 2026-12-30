@@ -30,7 +30,8 @@ Features to bring over: <links to feature files>
 1. Run the check first. Some features may already work.
 2. Change only this platform's own code. Never copy shared logic into it.
 3. Make each feature's shared test pass on this platform. Never weaken or skip it.
-   For interface changes, look at the running app.
+   For visible changes, pass the native look gate in this skill and put the
+   screenshots in the PR.
 4. If the lead's or shared code must change, submit a lead request (below). Keep working
    on everything that does not depend on it.
 5. In each feature file, set this platform to done only after its check passed. Note
@@ -41,6 +42,23 @@ Features to bring over: <links to feature files>
 After two failed attempts at the same problem, leave that feature behind, say why in the
 PR, and finish the rest. Do not merge.
 ```
+
+## Native look gate
+
+One system's interface patterns must not leak into another platform's build. Parity means people can do the same things, not that the screens are identical. This gate covers any change to windows, menus, controls, dialogs, shortcuts or layout, on the lead as well as the followers. A change nobody can see skips it.
+
+On each platform the change reaches, check the running app:
+
+- Window buttons have that platform's side, order and look. On macOS they are at the left, close first.
+- The product's own title bar buttons stay clear of them. On macOS they go at the right.
+- Shortcuts, menus, tray or menu bar, system words, fonts, dialogs and file pickers are that platform's own, unless the project's brand sets them.
+- Controls suit its input: mouse, touch, remote or headset.
+
+**Evidence:** a screenshot of the running app on that platform, in the PR. Another platform, or a browser imitating one, does not count. Test the side and order of window buttons automatically where possible.
+
+**Pass:** a reviewer who did not write the change compares the evidence with this list. Missing evidence is a fail. A fail blocks that platform's merge or release, not the others.
+
+Fix a leak in that platform's own code. If the shared design causes it, submit a lead request. A deliberate exception needs the project owner's approval and a line in `docs/platforms.md`.
 
 ## Lead requests
 

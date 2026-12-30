@@ -64,6 +64,7 @@ Run the [council](../council/SKILL.md) on the committed candidate with its own r
 - Does each feature do what its file says, and does its shared test prove it?
 - Are the ports, lead changes, fixes and other PRs merged since the last checkpoint sound?
 - Is shared behavior in shared code, with system calls kept in platform code?
+- Do visible changes pass the [native look gate](../platform-sync/SKILL.md#native-look-gate) on the lead, and does shared code avoid fixing one system's layout for all?
 - What will be hard on each follower, and does "Watch out for" say so?
 - Is anything unfinished, unsafe for users' files, or about to be rewritten?
 
@@ -81,4 +82,4 @@ If round 3 has not passed, pause and show the scores and open findings. The user
 
 Run [platform-sync](../platform-sync/SKILL.md) from the new tag, unless there are no followers. Then report briefly: the tag, council rounds with the lowest score and reviewer thread links, each feature's state on each platform, the open PRs, what was not tested, and any decision the user needs to make.
 
-Before a release, make one more checkpoint after the last port merges, so that a council has reviewed the ports. Then test that exact version on every platform that ships.
+Before a release, make one more checkpoint after the last port merges, so that a council has reviewed the ports. Then test that exact version, including the [native look gate](../platform-sync/SKILL.md#native-look-gate), on every platform that ships.

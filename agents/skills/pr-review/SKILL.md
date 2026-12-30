@@ -28,7 +28,7 @@ Then give each PR one outcome:
 
 | Outcome | Meaning |
 |---|---|
-| **Ready** | Sound as it is, with checks passed on every platform it affects |
+| **Ready** | Sound as it is, with checks passed on every platform it affects, and the [native look gate](../platform-sync/SKILL.md#native-look-gate) for visible changes |
 | **Fix** | Worth having after specific changes. List them |
 | **Decide** | Needs a choice from the user. State the question and recommend an answer |
 | **Drop** | Duplicate, replaced, or not worth its complexity. Name what replaces it |
