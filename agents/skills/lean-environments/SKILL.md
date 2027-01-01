@@ -28,6 +28,8 @@ Prefer minimal cloud images. Use APT `--no-install-recommends` or DNF `--setopt=
 
 Use multi-stage builds. Copy only runtime files and libraries. Start `.dockerignore` with `**`, then re-include only exact files needed by `COPY` or `ADD`. Directory exceptions admit nested secrets and caches. Use secret mounts, clean metadata in the install layer and prefer non-root execution.
 
+Clean up each build's intermediate containers on success and failure. Send `rm=1&forcerm=1` on Docker Engine build requests, including through Portainer. Use `docker build --force-rm` where the legacy builder can run. BuildKit manages its own intermediates. Use `docker run --rm` for disposable jobs. Test the failure path with a mock endpoint or isolated builder and preserve sanitized build errors.
+
 Protect volumes and bind mounts. Avoid global pruning and `down -v`. Isolate destructive tests with separate projects and copied data.
 
 ## Verify
