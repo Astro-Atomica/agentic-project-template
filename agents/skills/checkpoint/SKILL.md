@@ -70,7 +70,7 @@ Run the [council](../council/SKILL.md) on the committed candidate with its own r
 
 Fix findings on the candidate branch, commit, and rerun the lead's check before each new round. If a fix touches a follower's code, run that platform's check too. Real findings that this checkpoint does not need go to the project's debt list.
 
-If round 3 has not passed, pause and show the scores and open findings. The user chooses: continue, take a feature out of this checkpoint, or stop. Never lower the bar or drop a seat. If the council cannot run, there is no checkpoint.
+If the council ejects or reaches its cap, pause and show the scores and each seat's open issues. The user chooses: continue, take a feature out of this checkpoint, or stop. Never lower the bar or drop a seat. If the council cannot run, there is no checkpoint.
 
 ## 4. Tag
 

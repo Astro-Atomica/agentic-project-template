@@ -13,14 +13,14 @@ Requires T3 Code orchestration (`orchestrator_capabilities` and `delegate_task`)
 
 ## 1. Resolve reviewers deterministically
 
-1. Call `orchestrator_capabilities` once per thread. Do not persist raw session metadata or provider constraint Uniform Resource Locators (URLs) / tokens to disk; if recording capability state under `_code_review/review-gate/caps.json`, keep only allowlisted provider/model/option fields and normalize non-empty `constraints` entries to `"provider-constrained"`.
-2. Resolve the active preset deterministically: verify each target provider has `canRunChildTask: true`, empty `constraints`, and explicit `canRunCrossProviderChildTask: true` on both caller and target for cross-provider seats. Match `"latest"` family tokens as whole `[a-z0-9]+` words (excluding sub-tier modifiers such as `mini`, `nano`, `lite`, `flash`, or `haiku`), preferring highest numeric version, stable releases over prereleases, and rolling aliases over `YYYYMMDD` date pins.
+1. Call `orchestrator_capabilities` with `refresh: true` at the start of every review. Do not persist raw session metadata or provider constraint Uniform Resource Locators (URLs) / tokens to disk; if recording capability state under `_code_review/review-gate/caps.json`, keep only allowlisted provider/model/option fields and normalize non-empty `constraints` entries to `"provider-constrained"`.
+2. Resolve the active preset deterministically: verify each target provider has `canRunChildTask: true`, empty `constraints`, and explicit `canRunCrossProviderChildTask: true` on both caller and target for cross-provider seats. Always run the latest version of each model and never pin one. Match `"latest"` family tokens as whole `[a-z0-9]+` words (excluding sub-tier modifiers such as `mini`, `nano`, `lite`, `flash`, or `haiku`), preferring highest numeric version, stable releases over prereleases, and rolling aliases over `YYYYMMDD` date pins.
 
 | Preset | When | Reviewers (family defaults) |
 |---|---|---|
-| `default` | every code change | claudeAgent / claudeAgent / latest opus (`claude-opus-5-5`) / `{"effort":"high"}` |
-| `pair` | when asked, or cross-provider check | `default` + codex / codex / latest astra (`gpt-6.3-astra`) / `{"reasoningEffort":"medium"}` |
-| `full` | when asked, high-stakes refactors | `pair` + codex / codex / latest sol (`gpt-6.2-sol`) / `{"reasoningEffort":"high"}` |
+| `default` | every code change | claudeAgent / claudeAgent / latest opus / `{"effort":"high"}` |
+| `pair` | when asked, or cross-provider check | `default` + codex / codex / latest astra / `{"reasoningEffort":"medium"}` |
+| `full` | when asked, high-stakes refactors | `pair` + codex / codex / latest sol / `{"reasoningEffort":"high"}` |
 
 If [high council](../high-council/SKILL.md) is active for the session and the user did not specify an effort override, use `"high"` for Astra in `pair` and `full`. Stop and report a blocker if any required provider or family cannot resolve unambiguously unless the user authorizes a replacement. Docs-only edits may use low effort or skip the gate.
 

@@ -6,6 +6,6 @@ description: Use only for explicit requests to configure or run high council (hi
 # High council
 
 Follow the [council protocol](../council/SKILL.md) and use its shared one-time
-setup. Reuse the saved high-council preset. Its defaults are high for all five
-seats, upgrading Astra to `{"reasoningEffort":"high"}`
-and Neon and Carbon to `{"thought_level":"high"}`.
+setup. Reuse the saved high-council preset. Its defaults are high for all four
+seats, upgrading Astra and Sol to `{"reasoningEffort":"high"}`
+and Neon to `{"thought_level":"high"}`.
